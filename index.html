@@ -1,0 +1,3058 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#d95d39" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="금빛하모니" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>금빛하모니</title>
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --surface: #ffffff;
+      --surface-soft: #f7f1e6;
+      --primary: #d95d39;
+      --primary-dark: #b94726;
+      --primary-light: #fdece6;
+      --secondary: #2b6cb0;
+      --accent: #e09f3e;
+      --text: #22201d;
+      --text-muted: #6e675f;
+      --border: #e8dfd1;
+      --danger: #c53030;
+      --success: #2f855a;
+      --shadow: 0 6px 20px rgba(45, 34, 20, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 24px;
+    }
+
+    /* 상단 헤더 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(253, 250, 245, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fde68a, #f59e0b 55%, #d97706);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #92400e;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 버튼 공통 */
+    button, .btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(217, 93, 57, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+    }
+
+    .btn-soft:hover {
+      background: #efe6d7;
+    }
+
+    .btn-danger {
+      background: #fff5f5;
+      color: var(--danger);
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      border: 1px solid #fed7d7;
+    }
+
+    .btn-danger:hover {
+      background: #fed7d7;
+    }
+
+    /* 메인 컨테이너 */
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    /* 요약 & 검색 바 */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-size: 0.98rem;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .select-sort {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .chip.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: #f3b8a6;
+    }
+
+    /* 통계 줄 */
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* 카드 그리드 */
+    .song-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .song-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .song-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(45, 34, 20, 0.12);
+    }
+
+    .card-thumb {
+      height: 155px;
+      background: linear-gradient(135deg, #f8e5d8, #f3eed9);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-thumb img, .card-thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-placeholder {
+      font-size: 46px;
+      opacity: 0.7;
+    }
+
+    .card-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 1.15rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .card-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-note-preview {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: #4f4943;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-media-counts {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 빈 화면 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 52px;
+      margin-bottom: 12px;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+
+    .empty-state p {
+      margin: 0 0 20px;
+      color: var(--text-muted);
+    }
+
+    /* 크게 2분할된 악보 PDF / 음성·메모 보드 */
+    .quick-split-board {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-bottom: 12px;
+      align-items: stretch;
+    }
+
+    .right-split-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: calc(100vh - 140px);
+    }
+
+    .split-panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .split-panel.pdf-panel {
+      border-top: 5px solid var(--primary);
+      min-height: calc(100vh - 140px);
+    }
+
+    .split-panel.audio-panel {
+      border-top: 5px solid var(--secondary);
+      flex: 1;
+      min-height: 260px;
+    }
+
+    .split-panel.memo-panel {
+      border-top: 5px solid var(--accent);
+      flex: 1;
+      min-height: 220px;
+    }
+
+    .memo-panel .icon-badge {
+      background: #fef6e4;
+    }
+
+    .quick-memo-title-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .quick-memo-title-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .quick-memo-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .quick-memo-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .memo-actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .memo-item-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .memo-item-text {
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .memo-item-date {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .split-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .split-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .split-panel-title .icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .pdf-panel .icon-badge {
+      background: var(--primary-light);
+    }
+
+    .audio-panel .icon-badge {
+      background: #ebf4ff;
+    }
+
+    .split-panel-title h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .split-panel-title p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .split-count {
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .split-dropzone {
+      border: 2px dashed #d6c8b4;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .split-dropzone:hover,
+    .split-dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .audio-panel .split-dropzone:hover,
+    .audio-panel .split-dropzone.dragover {
+      border-color: var(--secondary);
+      background: #ebf4ff;
+    }
+
+    .split-dropzone input {
+      display: none;
+    }
+
+    .split-dropzone .dz-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .split-dropzone strong {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .split-dropzone span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .split-file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .split-file-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .split-file-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .split-file-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .split-file-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .mini-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .mini-btn.danger {
+      color: var(--danger);
+      border-color: #fed7d7;
+      background: #fff5f5;
+    }
+
+    .split-audio-player {
+      width: 100%;
+      height: 38px;
+    }
+
+    .split-video-player {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      background: #000;
+      display: block;
+    }
+
+    .split-file-item.clickable {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .split-file-item.clickable:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .pdf-reader-view {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .pdf-reader-view.active {
+      display: flex;
+    }
+
+    .pdf-reader-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .pdf-reader-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .pdf-inline-frame {
+      width: 100%;
+      flex: 1;
+      min-height: 400px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .pdf-stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 420px;
+      display: flex;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .pdf-stage-wrap .pdf-inline-frame {
+      border: none;
+      border-radius: 0;
+      min-height: 420px;
+    }
+
+    .pdf-draw-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .pdf-draw-canvas.drawing-active {
+      pointer-events: auto;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .pdf-pen-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #fff9f2;
+      border: 1px solid #f2d4b8;
+      border-radius: 12px;
+    }
+
+    .pdf-pen-bar.open {
+      display: flex;
+    }
+
+    .pen-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pen-color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px #ccc;
+      padding: 0;
+    }
+
+    .pen-color-dot.active {
+      box-shadow: 0 0 0 2.5px var(--text);
+      transform: scale(1.1);
+    }
+
+    /* 날짜별 메모장 월간 달력 */
+    .daily-cal-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .daily-cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .daily-cal-header strong {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .daily-cal-weekdays,
+    .daily-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .daily-cal-weekdays span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+
+    .daily-cal-weekdays span:first-child {
+      color: #c53030;
+    }
+
+    .daily-cal-weekdays span:last-child {
+      color: #2b6cb0;
+    }
+
+    .daily-cal-day {
+      position: relative;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .daily-cal-day:hover {
+      background: var(--surface-soft);
+    }
+
+    .daily-cal-day.today {
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+
+    .daily-cal-day.selected {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .daily-cal-day.has-memo::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      position: absolute;
+      bottom: 3px;
+    }
+
+    .daily-cal-day.selected.has-memo::after {
+      background: #fff;
+    }
+
+    .audio-speed-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .audio-speed-row .mini-btn.active {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #fff;
+    }
+
+    @media (max-width: 500px) {
+      .quick-split-board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 모달 공통 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 20, 15, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 760px;
+      max-height: 92vh;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 폼 스타일 */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.96rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .form-group textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* 파일 업로드 박스 */
+    .upload-box {
+      border: 2px dashed #d8cbb8;
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--bg);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .upload-box:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .upload-box input {
+      display: none;
+    }
+
+    .upload-box p {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .media-preview-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .media-preview-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      aspect-ratio: 4 / 3;
+    }
+
+    .media-preview-item img,
+    .media-preview-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .media-remove-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 0.85rem;
+    }
+
+    /* 상세 보기 모달 */
+    .detail-section {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .detail-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .detail-section h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .video-player-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .video-card {
+      background: #161412;
+      border-radius: 14px;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    .video-card video {
+      width: 100%;
+      max-height: 360px;
+      display: block;
+      background: #000;
+    }
+
+    .video-controls-bar {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #231f1c;
+      font-size: 0.84rem;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #3a342e;
+      color: #fff;
+      font-size: 0.82rem;
+    }
+
+    .ctrl-btn.active {
+      background: var(--primary);
+    }
+
+    .photo-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .photo-item {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      aspect-ratio: 4 / 3;
+      background: #eee;
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .lyrics-box {
+      white-space: pre-wrap;
+      line-height: 1.75;
+      font-size: 1rem;
+      color: var(--text);
+      background: #fff;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .lyrics-box.large {
+      font-size: 1.24rem;
+      line-height: 1.85;
+    }
+
+    /* 사진 크게 보기 라이트박스 */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 1.4rem;
+    }
+
+    /* 모바일 하단 플로팅 버튼 */
+    .fab-add {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      z-index: 40;
+      padding: 14px 22px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      box-shadow: 0 8px 22px rgba(217, 93, 57, 0.4);
+    }
+
+    @media (min-width: 768px) {
+      .fab-add {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header-actions .btn-primary {
+        display: none;
+      }
+      .song-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 알림 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2b2622;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 300;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" style="padding:0; overflow:hidden; width:52px; height:52px;"><img src="data:image/jpeg;base64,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" alt="금빛하모니" style="width:100%; height:100%; object-fit:cover; display:block;" /></div>
+        <div>
+          <h1>금빛하모니</h1>
+          <p>악보 PDF · 음성 및 영상 · 연습 메모를 한곳에</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-soft" id="btnDailyMemo" title="날짜별로 수업·연습 메모를 기록합니다">📅 날짜별 메모장</button>
+        <button class="btn-soft" id="btnBackup" title="저장된 자료를 파일로 내보내거나 불러옵니다">💾 백업/복원</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 크게 2개로 나뉜 악보 PDF / 음성 올리기 공간 -->
+    <section class="quick-split-board" aria-label="악보 PDF 및 음성 파일 올리기">
+      <!-- 왼쪽: 악보 PDF (목록 -> 누르면 이 화면에 PDF 바로 표시) -->
+      <div class="split-panel pdf-panel">
+        <div class="split-panel-header">
+          <div class="split-panel-title">
+            <div class="icon-badge">📄</div>
+            <div>
+              <h2>악보 PDF</h2>
+              <p>목록에서 누르면 바로 악보가 열립니다</p>
+            </div>
+          </div>
+          <span class="split-count" id="pdfCountBadge">0개</span>
+        </div>
+
+        <div id="pdfListView" style="display:flex; flex-direction:column; gap:12px; flex:1;">
+          <label class="split-dropzone" id="pdfDropzone">
+            <div class="dz-icon">📑</div>
+            <strong>여기를 눌러 악보 PDF 올리기</strong>
+            <input type="file" id="quickPdfInput" accept=".pdf,application/pdf" multiple />
+          </label>
+          <div class="split-file-list" id="quickPdfList"></div>
+        </div>
+
+        <div id="pdfReaderView" class="pdf-reader-view">
+          <div class="pdf-reader-bar">
+            <button type="button" class="mini-btn" id="btnBackPdfList">← 목록으로</button>
+            <div class="pdf-reader-title" id="inlinePdfTitle">악보</div>
+            <button type="button" class="mini-btn" id="btnTogglePdfPen">✏️ 필기</button>
+            <a id="inlinePdfOpenTab" target="_blank" class="mini-btn primary" style="text-decoration:none;">새 창</a>
+          </div>
+          <div class="pdf-pen-bar" id="pdfPenBar">
+            <div class="pen-group">
+              <button type="button" class="pen-color-dot active" data-color="#ef4444" style="background:#ef4444;" title="빨강"></button>
+              <button type="button" class="pen-color-dot" data-color="#f97316" style="background:#f97316;" title="주황"></button>
+              <button type="button" class="pen-color-dot" data-color="#eab308" style="background:#eab308;" title="노랑"></button>
+              <button type="button" class="pen-color-dot" data-color="#22c55e" style="background:#22c55e;" title="초록"></button>
+              <button type="button" class="pen-color-dot" data-color="#3b82f6" style="background:#3b82f6;" title="파랑"></button>
+              <button type="button" class="pen-color-dot" data-color="#4338ca" style="background:#4338ca;" title="남색"></button>
+              <button type="button" class="pen-color-dot" data-color="#9333ea" style="background:#9333ea;" title="보라"></button>
+            </div>
+            <div class="pen-group">
+              <button type="button" class="mini-btn active" data-size="3" id="btnPenThin">보통</button>
+              <button type="button" class="mini-btn" data-size="8" id="btnPenThick">굵게</button>
+              <button type="button" class="mini-btn" id="btnPenEraser">지우개</button>
+              <button type="button" class="mini-btn" id="btnPenUndo">되돌리기</button>
+              <button type="button" class="mini-btn danger" id="btnPenClear">전체 지우기</button>
+            </div>
+          </div>
+          <div class="pdf-stage-wrap" id="pdfStageWrap">
+            <iframe id="leftPdfFrame" class="pdf-inline-frame" title="악보 PDF 보기"></iframe>
+            <canvas id="pdfDrawCanvas" class="pdf-draw-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오른쪽: 위(음성 및 영상) + 아래(연습 메모) -->
+      <div class="right-split-column">
+        <div class="split-panel audio-panel">
+          <div class="split-panel-header">
+            <div class="split-panel-title">
+              <div class="icon-badge">🎬</div>
+              <div>
+                <h2>음성 및 영상</h2>
+                <p>음성·동영상을 올리고 바로 재생하세요</p>
+              </div>
+            </div>
+            <span class="split-count" id="audioCountBadge">0개</span>
+          </div>
+
+          <label class="split-dropzone" id="audioDropzone">
+            <div class="dz-icon">🎙️</div>
+            <strong>여기를 눌러 음성·영상 올리기</strong>
+            <span>MP3, M4A, MP4 등 음성·영상 파일을 선택하세요</span>
+            <input type="file" id="quickAudioInput" accept="audio/*,video/*" multiple />
+          </label>
+
+          <div class="split-file-list" id="quickAudioList"></div>
+        </div>
+
+        <div class="split-panel memo-panel">
+          <div class="split-panel-header">
+            <div class="split-panel-title">
+              <div class="icon-badge">📝</div>
+              <div>
+                <h2>연습 메모장</h2>
+                <p>연습 내용을 적고 저장·수정·삭제하세요</p>
+              </div>
+            </div>
+            <span class="split-count" id="memoCountBadge">0개</span>
+          </div>
+          <input
+            type="text"
+            id="quickMemoTitle"
+            class="quick-memo-title-input"
+            placeholder="메모 제목 (예: 진또배기 연습 내용)"
+          />
+          <textarea
+            id="quickMemoInput"
+            class="quick-memo-textarea"
+            placeholder="가사, 호흡, 박자, 선생님 강조 내용 등 연습 내용을 자유롭게 적어주세요."
+          ></textarea>
+          <div class="memo-actions-bar">
+            <button type="button" class="btn-soft" id="btnOpenMemoPad" style="padding:8px 12px; font-size:0.86rem;">🔍 크게 쓰기</button>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-soft" id="btnCancelMemoEdit" style="display:none; padding:8px 14px;">취소</button>
+              <button type="button" class="btn-primary" id="btnSaveMemo" style="padding:9px 18px; font-size:0.9rem;">저장</button>
+            </div>
+          </div>
+          <div class="split-file-list" id="quickMemoList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 추가 / 수정 모달 -->
+  <div class="modal-backdrop" id="formModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="formModalTitle">새 노래 수업 추가</h2>
+        <button class="close-btn" id="btnCloseForm" aria-label="닫기">✕</button>
+      </div>
+      <form id="songForm" class="modal-body">
+        <input type="hidden" id="songId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="songTitle">곡 제목 *</label>
+            <input type="text" id="songTitle" required placeholder="예: 진또배기" />
+          </div>
+          <div class="form-group">
+            <label for="songArtist">가수 / 선생님</label>
+            <input type="text" id="songArtist" placeholder="예: 이찬원 / 김선생님" />
+          </div>
+          <div class="form-group">
+            <label for="songCategory">분류</label>
+            <select id="songCategory">
+              <option value="트로트">트로트</option>
+              <option value="가요">가요</option>
+              <option value="민요·국악">민요·국악</option>
+              <option value="팝송·기타">팝송·기타</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="songDate">수업 날짜</label>
+            <input type="date" id="songDate" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>🎬 연습 영상 추가 (여러 개 가능)</label>
+          <label class="upload-box">
+            <strong>여기를 눌러 영상 파일 선택</strong>
+            <p>스마트폰에서 찍은 수업 영상이나 연습 영상을 올려주세요</p>
+            <input type="file" id="videoInput" accept="video/*" multiple />
+          </label>
+          <div class="media-preview-list" id="videoPreviewList"></div>
+        </div>
+
+        <div class="form-group">
+          <label>🖼️ 악보 · 수업 사진 추가 (여러 장 가능)</label>
+          <label class="upload-box">
+            <strong>여기를 눌러 사진 선택</strong>
+            <p>악보 사진, 가사 사진, 필기 사진을 올려주세요</p>
+            <input type="file" id="imageInput" accept="image/*" multiple />
+          </label>
+          <div class="media-preview-list" id="imagePreviewList"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="songNotes">📝 가사 및 연습 메모</label>
+          <textarea id="songNotes" placeholder="가사, 호흡 맞추는 부분, 선생님이 강조한 박자 등을 자유롭게 적어두세요."></textarea>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn-soft" id="btnCancelForm">취소</button>
+        <button type="submit" form="songForm" class="btn-primary" id="btnSaveSong">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상세 보기 모달 -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailTitle">곡 제목</h2>
+          <span id="detailSub" style="font-size:0.86rem; color:var(--text-muted);"></span>
+        </div>
+        <button class="close-btn" id="btnCloseDetail" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-danger" id="btnDeleteSong">삭제</button>
+        <button type="button" class="btn-soft" id="btnEditSong">수정하기</button>
+        <button type="button" class="btn-primary" id="btnOkDetail">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 백업 / 복원 모달 -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2>💾 자료 백업 및 복원</h2>
+        <button class="close-btn" id="btnCloseBackup" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:0.94rem; color:var(--text-muted);">
+          모든 영상·사진·메모는 현재 기기의 브라우저에 안전하게 저장됩니다.<br/>
+          다른 기기로 옮기거나 보관용 파일로 남기려면 아래 백업 기능을 이용해 주세요.
+        </p>
+        <button class="btn-primary" id="btnExportAll">⬇️ 전체 자료 파일로 저장 (백업)</button>
+        <label class="btn-soft" style="cursor:pointer;">
+          ⬆️ 백업 파일 불러오기 (복원)
+          <input type="file" id="importInput" accept=".json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사진 확대 보기 -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="btnCloseLightbox" aria-label="닫기">✕</button>
+    <img id="lightboxImg" src="" alt="확대 사진" />
+  </div>
+
+  <!-- 악보 PDF 크게 보기 모달 -->
+  <div class="modal-backdrop" id="pdfModal">
+    <div class="modal" style="max-width: 920px; height: 90vh;">
+      <div class="modal-header">
+        <h2 id="pdfModalTitle">악보 PDF 보기</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <a id="pdfOpenTabLink" target="_blank" class="btn-soft" style="text-decoration:none;">새 창으로 열기</a>
+          <button class="close-btn" id="btnClosePdfModal" aria-label="닫기">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding:0; flex:1; overflow:hidden;">
+        <iframe id="pdfViewerFrame" style="width:100%; height:100%; border:none;" title="악보 PDF 미리보기"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- 연습 메모장 크게 쓰기 모달 -->
+  <div class="modal-backdrop" id="memoPadModal">
+    <div class="modal" style="max-width: 720px; height: 84vh;">
+      <div class="modal-header">
+        <h2>📝 연습 메모장</h2>
+        <button class="close-btn" id="btnCloseMemoPad" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" style="flex:1; display:flex; flex-direction:column; gap:12px;">
+        <input
+          type="text"
+          id="modalMemoTitle"
+          class="quick-memo-title-input"
+          placeholder="메모 제목 (예: 진또배기 연습 내용)"
+        />
+        <textarea
+          id="modalMemoInput"
+          class="quick-memo-textarea"
+          style="flex:1; min-height:260px; font-size:1.05rem; line-height:1.75;"
+          placeholder="연습 내용을 넓게 자유롭게 적어주세요."
+        ></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-soft" id="btnCancelModalMemo">닫기</button>
+        <button type="button" class="btn-primary" id="btnSaveModalMemo">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 날짜별 메모장 모달 -->
+  <div class="modal-backdrop" id="dailyMemoModal">
+    <div class="modal" style="max-width: 680px; height: 86vh;">
+      <div class="modal-header">
+        <h2>📅 날짜별 메모장</h2>
+        <button class="close-btn" id="btnCloseDailyMemo" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" style="flex:1; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--bg); padding:10px 12px; border-radius:12px; border:1px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="mini-btn" id="btnPrevDay">◀</button>
+            <input type="date" id="dailyMemoDate" style="padding:7px 10px; border-radius:10px; border:1.5px solid var(--border); font-family:inherit; font-size:0.95rem; font-weight:700;" />
+            <button type="button" class="mini-btn" id="btnNextDay">▶</button>
+            <button type="button" class="mini-btn" id="btnTodayDay">오늘</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-danger" id="btnDeleteDailyMemo" style="padding:8px 12px; font-size:0.86rem;">이 날짜 삭제</button>
+            <button type="button" class="btn-primary" id="btnSaveDailyMemo" style="padding:8px 16px; font-size:0.9rem;">저장</button>
+          </div>
+        </div>
+
+        <textarea
+          id="dailyMemoInput"
+          class="quick-memo-textarea"
+          style="min-height:170px; font-size:1rem; line-height:1.65;"
+          placeholder="선택한 날짜의 노래교실 수업 내용이나 연습 메모를 적어주세요."
+        ></textarea>
+
+        <div style="display:flex; flex-direction:column; gap:8px; flex:1; min-height:120px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:0.92rem;">기록된 날짜 목록</strong>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="split-count" id="dailyMemoCountBadge">0일</span>
+              <button type="button" class="mini-btn primary" id="btnNewDailyMemo">＋ 새 날짜 추가</button>
+            </div>
+          </div>
+          <div class="split-file-list" id="dailyMemoList" style="max-height:none; flex:1;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-soft" id="btnOkDailyMemo">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==========================================
+    // 1. 기기 내부 대용량 저장소 (IndexedDB) 설정
+    // ==========================================
+    const DB_NAME = 'SingingClassNotebookDB';
+    const DB_VERSION = 2;
+    const STORE_SONGS = 'songs';
+    const STORE_QUICK = 'quickMedia';
+
+    let db = null;
+    let allSongs = [];
+    let allQuickMedia = [];
+    let currentFilter = '전체';
+    let currentSongId = null;
+    let quickObjectUrls = [];
+
+    // 폼 편집용 임시 미디어 배열 ({ id, name, type, blob })
+    let draftVideos = [];
+    let draftImages = [];
+    let activeObjectUrls = [];
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_SONGS)) {
+            database.createObjectStore(STORE_SONGS, { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains(STORE_QUICK)) {
+            database.createObjectStore(STORE_QUICK, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAll() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_SONGS, 'readonly');
+        const store = tx.objectStore(STORE_SONGS);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(song) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_SONGS, 'readwrite');
+        const store = tx.objectStore(STORE_SONGS);
+        const req = store.put(song);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDelete(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_SONGS, 'readwrite');
+        const store = tx.objectStore(STORE_SONGS);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAllQuick() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_QUICK, 'readonly');
+        const store = tx.objectStore(STORE_QUICK);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPutQuick(item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_QUICK, 'readwrite');
+        const store = tx.objectStore(STORE_QUICK);
+        const req = store.put(item);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDeleteQuick(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_QUICK, 'readwrite');
+        const store = tx.objectStore(STORE_QUICK);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // ==========================================
+    // 2. 유틸리티
+    // ==========================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function makeUrl(blob) {
+      const url = URL.createObjectURL(blob);
+      activeObjectUrls.push(url);
+      return url;
+    }
+
+    function revokeTempUrls() {
+      activeObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+      activeObjectUrls = [];
+    }
+
+    function formatDate(str) {
+      if (!str) return '날짜 미입력';
+      return str;
+    }
+
+    async function updateStorageInfo() {
+      const storageText = document.getElementById('storageText');
+      if (!storageText) return;
+      if (navigator.storage && navigator.storage.estimate) {
+        try {
+          const est = await navigator.storage.estimate();
+          const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(1);
+          storageText.textContent = `내 기기 저장 사용량: 약 ${usedMB} MB`;
+          return;
+        } catch (_) {}
+      }
+      storageText.textContent = '내 기기 저장소 사용 중';
+    }
+
+    // ==========================================
+    // 3. 목록 렌더링
+    // ==========================================
+    function getFilteredSongs() {
+      const searchEl = document.getElementById('searchInput');
+      const sortEl = document.getElementById('sortSelect');
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const sort = sortEl ? sortEl.value : 'newest';
+
+      let list = allSongs.filter((song) => {
+        if (currentFilter === '즐겨찾기' && !song.favorite) return false;
+        if (currentFilter !== '전체' && currentFilter !== '즐겨찾기' && song.category !== currentFilter) return false;
+
+        if (!q) return true;
+        const hay = `${song.title} ${song.artist || ''} ${song.notes || ''} ${song.category || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'title') return (a.title || '').localeCompare(b.title || '', 'ko');
+        if (sort === 'favorite') {
+          if (!!b.favorite !== !!a.favorite) return b.favorite ? 1 : -1;
+        }
+        return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+      });
+
+      return list;
+    }
+
+    function renderSongList() {
+      revokeTempUrls();
+      const container = document.getElementById('songListContainer');
+      const filtered = getFilteredSongs();
+
+      document.getElementById('statsText').textContent =
+        `총 ${allSongs.length}곡 중 ${filtered.length}곡 표시 중`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🎶</div>
+            <h2>${allSongs.length === 0 ? '아직 등록된 노래가 없어요' : '검색 조건에 맞는 노래가 없어요'}</h2>
+            <p>${allSongs.length === 0 ? '오른쪽 위의 "새 노래 추가"를 눌러 영상이나 악보 사진을 저장해 보세요!' : '다른 검색어나 분류를 선택해 보세요.'}</p>
+            ${allSongs.length === 0 ? '<button class="btn-primary" onclick="openAddModal()">＋ 첫 노래 추가하기</button>' : ''}
+          </div>
+        `;
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'song-grid';
+
+      filtered.forEach((song) => {
+        const card = document.createElement('article');
+        card.className = 'song-card';
+        card.onclick = () => openDetailModal(song.id);
+
+        const thumb = document.createElement('div');
+        thumb.className = 'card-thumb';
+
+        if (song.images && song.images.length > 0 && song.images[0].blob) {
+          const img = document.createElement('img');
+          img.src = makeUrl(song.images[0].blob);
+          img.alt = song.title;
+          thumb.appendChild(img);
+        } else if (song.videos && song.videos.length > 0 && song.videos[0].blob) {
+          const vid = document.createElement('video');
+          vid.src = makeUrl(song.videos[0].blob);
+          vid.muted = true;
+          vid.preload = 'metadata';
+          thumb.appendChild(vid);
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'thumb-placeholder';
+          ph.textContent = '🎵';
+          thumb.appendChild(ph);
+        }
+
+        const badges = document.createElement('div');
+        badges.className = 'card-badges';
+        badges.innerHTML = `<span class="badge">${song.category || '기타'}</span>`;
+        thumb.appendChild(badges);
+
+        const favBtn = document.createElement('button');
+        favBtn.className = 'fav-btn';
+        favBtn.type = 'button';
+        favBtn.textContent = song.favorite ? '⭐' : '☆';
+        favBtn.title = '즐겨찾기';
+        favBtn.onclick = async (e) => {
+          e.stopPropagation();
+          song.favorite = !song.favorite;
+          await dbPut(song);
+          renderSongList();
+          showToast(song.favorite ? '즐겨찾기에 추가했어요' : '즐겨찾기에서 뺐어요');
+        };
+        thumb.appendChild(favBtn);
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+
+        const videoCount = (song.videos || []).length;
+        const imageCount = (song.images || []).length;
+
+        body.innerHTML = `
+          <h3 class="card-title">${escapeHtml(song.title)}</h3>
+          <div class="card-meta">
+            <span>${escapeHtml(song.artist || '가수/선생님 미입력')}</span>
+            <span>${formatDate(song.date)}</span>
+          </div>
+          <p class="card-note-preview">${escapeHtml(song.notes || '작성된 가사나 메모가 없습니다.')}</p>
+          <div class="card-media-counts">
+            <span>🎬 영상 ${videoCount}개</span>
+            <span>🖼️ 사진 ${imageCount}장</span>
+          </div>
+        `;
+
+        card.appendChild(thumb);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+
+      container.innerHTML = '';
+      container.appendChild(grid);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==========================================
+    // 4. 추가 / 수정 모달
+    // ==========================================
+    function openAddModal(focusType) {
+      currentSongId = null;
+      document.getElementById('formModalTitle').textContent = '새 노래 수업 추가';
+      document.getElementById('songId').value = '';
+      document.getElementById('songTitle').value = '';
+      document.getElementById('songArtist').value = '';
+      document.getElementById('songCategory').value = '트로트';
+      document.getElementById('songDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('songNotes').value = '';
+      draftVideos = [];
+      draftImages = [];
+      renderDraftPreviews();
+      document.getElementById('formModal').classList.add('open');
+
+      if (focusType === 'video') {
+        document.getElementById('videoInput').closest('.form-group').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (focusType === 'image') {
+        document.getElementById('imageInput').closest('.form-group').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function openEditModal(song) {
+      currentSongId = song.id;
+      document.getElementById('formModalTitle').textContent = '노래 정보 수정';
+      document.getElementById('songId').value = song.id;
+      document.getElementById('songTitle').value = song.title || '';
+      document.getElementById('songArtist').value = song.artist || '';
+      document.getElementById('songCategory').value = song.category || '트로트';
+      document.getElementById('songDate').value = song.date || '';
+      document.getElementById('songNotes').value = song.notes || '';
+      draftVideos = (song.videos || []).map((v) => ({ ...v }));
+      draftImages = (song.images || []).map((i) => ({ ...i }));
+      renderDraftPreviews();
+      document.getElementById('detailModal').classList.remove('open');
+      document.getElementById('formModal').classList.add('open');
+    }
+
+    function closeFormModal() {
+      document.getElementById('formModal').classList.remove('open');
+    }
+
+    function renderDraftPreviews() {
+      const vList = document.getElementById('videoPreviewList');
+      const iList = document.getElementById('imagePreviewList');
+      vList.innerHTML = '';
+      iList.innerHTML = '';
+
+      draftVideos.forEach((item, idx) => {
+        const box = document.createElement('div');
+        box.className = 'media-preview-item';
+        const vid = document.createElement('video');
+        vid.src = URL.createObjectURL(item.blob);
+        vid.muted = true;
+        vid.controls = true;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'media-remove-btn';
+        btn.textContent = '✕';
+        btn.onclick = () => {
+          draftVideos.splice(idx, 1);
+          renderDraftPreviews();
+        };
+        box.appendChild(vid);
+        box.appendChild(btn);
+        vList.appendChild(box);
+      });
+
+      draftImages.forEach((item, idx) => {
+        const box = document.createElement('div');
+        box.className = 'media-preview-item';
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(item.blob);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'media-remove-btn';
+        btn.textContent = '✕';
+        btn.onclick = () => {
+          draftImages.splice(idx, 1);
+          renderDraftPreviews();
+        };
+        box.appendChild(img);
+        box.appendChild(btn);
+        iList.appendChild(box);
+      });
+    }
+
+    document.getElementById('videoInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      files.forEach((f) => {
+        draftVideos.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          name: f.name,
+          type: f.type,
+          blob: f
+        });
+      });
+      e.target.value = '';
+      renderDraftPreviews();
+    });
+
+    document.getElementById('imageInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      files.forEach((f) => {
+        draftImages.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          name: f.name,
+          type: f.type,
+          blob: f
+        });
+      });
+      e.target.value = '';
+      renderDraftPreviews();
+    });
+
+    document.getElementById('songForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('songTitle').value.trim();
+      if (!title) return;
+
+      const existing = currentSongId ? allSongs.find((s) => s.id === currentSongId) : null;
+      const now = Date.now();
+
+      const song = {
+        id: existing ? existing.id : (crypto.randomUUID ? crypto.randomUUID() : String(now)),
+        title,
+        artist: document.getElementById('songArtist').value.trim(),
+        category: document.getElementById('songCategory').value,
+        date: document.getElementById('songDate').value,
+        notes: document.getElementById('songNotes').value,
+        videos: draftVideos,
+        images: draftImages,
+        favorite: existing ? !!existing.favorite : false,
+        createdAt: existing ? existing.createdAt : now,
+        updatedAt: now
+      };
+
+      await dbPut(song);
+      allSongs = await dbGetAll();
+      await updateStorageInfo();
+      closeFormModal();
+      renderSongList();
+      showToast(existing ? '수정 내용을 저장했어요!' : '새 노래를 저장했어요!');
+    });
+
+    // ==========================================
+    // 5. 상세 보기 & 연습 플레이어 (속도/구간반복)
+    // ==========================================
+    function openDetailModal(id) {
+      const song = allSongs.find((s) => s.id === id);
+      if (!song) return;
+      currentSongId = id;
+
+      document.getElementById('detailTitle').textContent = song.title;
+      document.getElementById('detailSub').textContent =
+        `${song.category || '기타'} · ${song.artist || '가수 미입력'} · ${formatDate(song.date)}`;
+
+      const body = document.getElementById('detailBody');
+      body.innerHTML = '';
+
+      // 영상 섹션
+      if (song.videos && song.videos.length > 0) {
+        const sec = document.createElement('div');
+        sec.className = 'detail-section';
+        sec.innerHTML = `<div class="detail-section-header"><h3>🎬 연습 영상 (${song.videos.length}개)</h3></div>`;
+        const wrap = document.createElement('div');
+        wrap.className = 'video-player-wrap';
+
+        song.videos.forEach((v, idx) => {
+          const card = document.createElement('div');
+          card.className = 'video-card';
+
+          const videoEl = document.createElement('video');
+          videoEl.controls = true;
+          videoEl.playsInline = true;
+          videoEl.src = makeUrl(v.blob);
+
+          // 구간 반복 상태
+          let pointA = null;
+          let pointB = null;
+
+          const bar = document.createElement('div');
+          bar.className = 'video-controls-bar';
+
+          const speedGroup = document.createElement('div');
+          speedGroup.className = 'ctrl-group';
+          speedGroup.innerHTML = `<span>재생 속도:</span>`;
+          [0.75, 1, 1.25].forEach((spd) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ctrl-btn' + (spd === 1 ? ' active' : '');
+            btn.textContent = `${spd}배`;
+            btn.onclick = () => {
+              videoEl.playbackRate = spd;
+              speedGroup.querySelectorAll('.ctrl-btn').forEach((b) => b.classList.remove('active'));
+              btn.classList.add('active');
+            };
+            speedGroup.appendChild(btn);
+          });
+
+          const loopGroup = document.createElement('div');
+          loopGroup.className = 'ctrl-group';
+          const btnA = document.createElement('button');
+          btnA.type = 'button';
+          btnA.className = 'ctrl-btn';
+          btnA.textContent = '시작점(A)';
+
+          const btnB = document.createElement('button');
+          btnB.type = 'button';
+          btnB.className = 'ctrl-btn';
+          btnB.textContent = '끝점(B)';
+
+          const btnClear = document.createElement('button');
+          btnClear.type = 'button';
+          btnClear.className = 'ctrl-btn';
+          btnClear.textContent = '반복 해제';
+
+          btnA.onclick = () => {
+            pointA = videoEl.currentTime;
+            btnA.classList.add('active');
+            btnA.textContent = `A: ${pointA.toFixed(1)}초`;
+          };
+          btnB.onclick = () => {
+            pointB = videoEl.currentTime;
+            if (pointA !== null && pointB <= pointA) {
+              showToast('끝점(B)은 시작점(A)보다 뒤여야 해요');
+              pointB = null;
+              return;
+            }
+            btnB.classList.add('active');
+            btnB.textContent = `B: ${pointB.toFixed(1)}초`;
+            if (pointA === null) {
+              pointA = 0;
+              btnA.classList.add('active');
+              btnA.textContent = 'A: 0.0초';
+            }
+          };
+          btnClear.onclick = () => {
+            pointA = null;
+            pointB = null;
+            btnA.classList.remove('active');
+            btnB.classList.remove('active');
+            btnA.textContent = '시작점(A)';
+            btnB.textContent = '끝점(B)';
+          };
+
+          videoEl.addEventListener('timeupdate', () => {
+            if (pointA !== null && pointB !== null && videoEl.currentTime >= pointB) {
+              videoEl.currentTime = pointA;
+              videoEl.play();
+            }
+          });
+
+          loopGroup.appendChild(btnA);
+          loopGroup.appendChild(btnB);
+          loopGroup.appendChild(btnClear);
+
+          bar.appendChild(speedGroup);
+          bar.appendChild(loopGroup);
+          card.appendChild(videoEl);
+          card.appendChild(bar);
+          wrap.appendChild(card);
+        });
+
+        sec.appendChild(wrap);
+        body.appendChild(sec);
+      }
+
+      // 사진 섹션
+      if (song.images && song.images.length > 0) {
+        const sec = document.createElement('div');
+        sec.className = 'detail-section';
+        sec.innerHTML = `<div class="detail-section-header"><h3>🖼️ 악보 및 수업 사진 (${song.images.length}장 · 누르면 크게 보기)</h3></div>`;
+        const gal = document.createElement('div');
+        gal.className = 'photo-gallery';
+
+        song.images.forEach((imgObj) => {
+          const item = document.createElement('div');
+          item.className = 'photo-item';
+          const img = document.createElement('img');
+          const url = makeUrl(imgObj.blob);
+          img.src = url;
+          img.alt = imgObj.name || '사진';
+          item.onclick = () => {
+            document.getElementById('lightboxImg').src = url;
+            document.getElementById('lightbox').classList.add('open');
+          };
+          item.appendChild(img);
+          gal.appendChild(item);
+        });
+
+        sec.appendChild(gal);
+        body.appendChild(sec);
+      }
+
+      // 가사 및 메모 섹션
+      const noteSec = document.createElement('div');
+      noteSec.className = 'detail-section';
+      noteSec.innerHTML = `
+        <div class="detail-section-header">
+          <h3>📝 가사 및 연습 메모</h3>
+          <button type="button" class="btn-soft" id="btnToggleFont">글씨 크게 보기</button>
+        </div>
+        <div class="lyrics-box" id="detailLyricsBox">${escapeHtml(song.notes || '저장된 메모가 없습니다.')}</div>
+      `;
+      body.appendChild(noteSec);
+
+      const toggleBtn = noteSec.querySelector('#btnToggleFont');
+      const lyricsBox = noteSec.querySelector('#detailLyricsBox');
+      toggleBtn.onclick = () => {
+        lyricsBox.classList.toggle('large');
+        toggleBtn.textContent = lyricsBox.classList.contains('large') ? '보통 글씨로' : '글씨 크게 보기';
+      };
+
+      document.getElementById('btnEditSong').onclick = () => openEditModal(song);
+      document.getElementById('btnDeleteSong').onclick = async () => {
+        if (!confirm(`"${song.title}" 자료를 정말 삭제할까요?`)) return;
+        await dbDelete(song.id);
+        allSongs = await dbGetAll();
+        await updateStorageInfo();
+        document.getElementById('detailModal').classList.remove('open');
+        renderSongList();
+        showToast('삭제되었습니다.');
+      };
+
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeDetailModal() {
+      // 재생 중인 영상 정지
+      document.querySelectorAll('#detailBody video').forEach((v) => v.pause());
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    // ==========================================
+    // 6. 백업 / 복원 (JSON + Base64 변환)
+    // ==========================================
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function base64ToBlob(dataUrl) {
+      const res = await fetch(dataUrl);
+      return await res.blob();
+    }
+
+    document.getElementById('btnExportAll').addEventListener('click', async () => {
+      if (allSongs.length === 0) {
+        showToast('백업할 노래가 아직 없어요.');
+        return;
+      }
+      showToast('백업 파일을 만드는 중입니다...');
+      const exported = [];
+      for (const s of allSongs) {
+        const videos = [];
+        for (const v of (s.videos || [])) {
+          videos.push({ id: v.id, name: v.name, type: v.type, dataUrl: await blobToBase64(v.blob) });
+        }
+        const images = [];
+        for (const i of (s.images || [])) {
+          images.push({ id: i.id, name: i.name, type: i.type, dataUrl: await blobToBase64(i.blob) });
+        }
+        exported.push({ ...s, videos, images });
+      }
+      const jsonBlob = new Blob([JSON.stringify({ version: 1, songs: exported })], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(jsonBlob);
+      a.download = `노래교실_백업_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('백업 파일을 저장했어요!');
+    });
+
+    document.getElementById('importInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        showToast('백업 파일을 불러오는 중...');
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data || !Array.isArray(data.songs)) throw new Error('형식 오류');
+
+        for (const s of data.songs) {
+          const videos = [];
+          for (const v of (s.videos || [])) {
+            videos.push({ id: v.id, name: v.name, type: v.type, blob: await base64ToBlob(v.dataUrl) });
+          }
+          const images = [];
+          for (const i of (s.images || [])) {
+            images.push({ id: i.id, name: i.name, type: i.type, blob: await base64ToBlob(i.dataUrl) });
+          }
+          await dbPut({ ...s, videos, images });
+        }
+        allSongs = await dbGetAll();
+        await updateStorageInfo();
+        renderSongList();
+        document.getElementById('backupModal').classList.remove('open');
+        showToast(`${data.songs.length}곡을 성공적으로 불러왔어요!`);
+      } catch (err) {
+        alert('올바른 백업 파일이 아니거나 불러오기에 실패했습니다.');
+      }
+      e.target.value = '';
+    });
+
+    // ==========================================
+    // 7. 악보 PDF(목록->보기) / 음성·영상 2분할 보드
+    // ==========================================
+    let selectedPdfId = null;
+    let pdfPenActive = false;
+    let penColor = '#ef4444';
+    let penSize = 3;
+    let penErasing = false;
+    let isDrawingPdf = false;
+    let penHistory = [];
+
+    const pdfCanvas = document.getElementById('pdfDrawCanvas');
+    const pdfCtx = pdfCanvas.getContext('2d');
+
+    function syncPdfCanvasSize(restoreUrl) {
+      const wrap = document.getElementById('pdfStageWrap');
+      const w = wrap.clientWidth || 400;
+      const h = wrap.clientHeight || 420;
+      const prevData = restoreUrl || (pdfCanvas.width > 0 && pdfCanvas.height > 0 ? pdfCanvas.toDataURL() : null);
+
+      pdfCanvas.width = w;
+      pdfCanvas.height = h;
+      pdfCtx.clearRect(0, 0, w, h);
+
+      if (prevData) {
+        const img = new Image();
+        img.onload = () => pdfCtx.drawImage(img, 0, 0, w, h);
+        img.src = prevData;
+      }
+    }
+
+    async function savePdfDrawing() {
+      if (!selectedPdfId) return;
+      const item = allQuickMedia.find((m) => m.id === selectedPdfId);
+      if (!item) return;
+      item.drawingDataUrl = pdfCanvas.toDataURL('image/png');
+      await dbPutQuick(item);
+    }
+
+    function openInlinePdf(item, url) {
+      selectedPdfId = item.id;
+      document.getElementById('pdfListView').style.display = 'none';
+      document.getElementById('pdfReaderView').classList.add('active');
+      document.getElementById('inlinePdfTitle').textContent = item.name;
+      document.getElementById('leftPdfFrame').src = url;
+      document.getElementById('inlinePdfOpenTab').href = url;
+      penHistory = [];
+      requestAnimationFrame(() => syncPdfCanvasSize(item.drawingDataUrl || null));
+    }
+
+    function closeInlinePdf() {
+      selectedPdfId = null;
+      pdfPenActive = false;
+      pdfCanvas.classList.remove('drawing-active');
+      document.getElementById('pdfPenBar').classList.remove('open');
+      document.getElementById('btnTogglePdfPen').classList.remove('active');
+      document.getElementById('btnTogglePdfPen').textContent = '✏️ 필기';
+      document.getElementById('leftPdfFrame').src = 'about:blank';
+      document.getElementById('pdfReaderView').classList.remove('active');
+      document.getElementById('pdfListView').style.display = 'flex';
+    }
+
+    document.getElementById('btnTogglePdfPen').onclick = () => {
+      pdfPenActive = !pdfPenActive;
+      pdfCanvas.classList.toggle('drawing-active', pdfPenActive);
+      document.getElementById('pdfPenBar').classList.toggle('open', pdfPenActive);
+      const btn = document.getElementById('btnTogglePdfPen');
+      btn.classList.toggle('active', pdfPenActive);
+      btn.textContent = pdfPenActive ? '✏️ 필기 중' : '✏️ 필기';
+    };
+
+    document.querySelectorAll('.pen-color-dot').forEach((dot) => {
+      dot.onclick = () => {
+        penErasing = false;
+        document.getElementById('btnPenEraser').classList.remove('active');
+        document.querySelectorAll('.pen-color-dot').forEach((d) => d.classList.remove('active'));
+        dot.classList.add('active');
+        penColor = dot.dataset.color;
+      };
+    });
+
+    [document.getElementById('btnPenThin'), document.getElementById('btnPenThick')].forEach((b) => {
+      b.onclick = () => {
+        penErasing = false;
+        document.getElementById('btnPenEraser').classList.remove('active');
+        document.getElementById('btnPenThin').classList.remove('active');
+        document.getElementById('btnPenThick').classList.remove('active');
+        b.classList.add('active');
+        penSize = Number(b.dataset.size);
+      };
+    });
+
+    document.getElementById('btnPenEraser').onclick = (e) => {
+      penErasing = !penErasing;
+      e.target.classList.toggle('active', penErasing);
+    };
+
+    document.getElementById('btnPenUndo').onclick = async () => {
+      if (penHistory.length === 0) return;
+      const lastData = penHistory.pop();
+      pdfCtx.clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+      if (lastData) {
+        const img = new Image();
+        img.onload = async () => {
+          pdfCtx.drawImage(img, 0, 0);
+          await savePdfDrawing();
+        };
+        img.src = lastData;
+      } else {
+        await savePdfDrawing();
+      }
+    };
+
+    document.getElementById('btnPenClear').onclick = async () => {
+      if (!confirm('이 악보에 그린 필기를 모두 지울까요?')) return;
+      penHistory.push(pdfCanvas.toDataURL());
+      pdfCtx.clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+      await savePdfDrawing();
+      showToast('필기를 모두 지웠어요.');
+    };
+
+    function getCanvasPoint(e) {
+      const rect = pdfCanvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (pdfCanvas.width / rect.width),
+        y: (e.clientY - rect.top) * (pdfCanvas.height / rect.height)
+      };
+    }
+
+    pdfCanvas.addEventListener('pointerdown', (e) => {
+      if (!pdfPenActive) return;
+      e.preventDefault();
+      pdfCanvas.setPointerCapture(e.pointerId);
+      penHistory.push(pdfCanvas.toDataURL());
+      if (penHistory.length > 25) penHistory.shift();
+      isDrawingPdf = true;
+      const pt = getCanvasPoint(e);
+      pdfCtx.beginPath();
+      pdfCtx.moveTo(pt.x, pt.y);
+      pdfCtx.lineCap = 'round';
+      pdfCtx.lineJoin = 'round';
+      pdfCtx.lineWidth = penErasing ? Math.max(penSize * 4, 16) : penSize;
+      if (penErasing) {
+        pdfCtx.globalCompositeOperation = 'destination-out';
+        pdfCtx.strokeStyle = 'rgba(0,0,0,1)';
+      } else {
+        pdfCtx.globalCompositeOperation = 'source-over';
+        pdfCtx.strokeStyle = penColor;
+      }
+    });
+
+    pdfCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawingPdf || !pdfPenActive) return;
+      const pt = getCanvasPoint(e);
+      pdfCtx.lineTo(pt.x, pt.y);
+      pdfCtx.stroke();
+    });
+
+    async function endPdfStroke() {
+      if (!isDrawingPdf) return;
+      isDrawingPdf = false;
+      pdfCtx.closePath();
+      pdfCtx.globalCompositeOperation = 'source-over';
+      await savePdfDrawing();
+    }
+
+    pdfCanvas.addEventListener('pointerup', endPdfStroke);
+    pdfCanvas.addEventListener('pointercancel', endPdfStroke);
+
+    function renderQuickBoard() {
+      quickObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+      quickObjectUrls = [];
+
+      const pdfs = allQuickMedia
+        .filter((m) => m.kind === 'pdf')
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const mediaItems = allQuickMedia
+        .filter((m) => m.kind === 'audio' || m.kind === 'video' || m.kind === 'media')
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      document.getElementById('pdfCountBadge').textContent = `${pdfs.length}개`;
+      document.getElementById('audioCountBadge').textContent = `${mediaItems.length}개`;
+
+      const pdfListEl = document.getElementById('quickPdfList');
+      pdfListEl.innerHTML = '';
+
+      if (selectedPdfId) {
+        const found = pdfs.find((p) => p.id === selectedPdfId);
+        if (!found) closeInlinePdf();
+      }
+
+      pdfs.forEach((item) => {
+        const url = URL.createObjectURL(item.blob);
+        quickObjectUrls.push(url);
+
+        if (selectedPdfId === item.id) {
+          openInlinePdf(item, url);
+        }
+
+        const row = document.createElement('div');
+        row.className = 'split-file-item clickable';
+        row.onclick = () => openInlinePdf(item, url);
+
+        const top = document.createElement('div');
+        top.className = 'split-file-top';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'split-file-name';
+        nameEl.textContent = `📄 ${item.name}`;
+        nameEl.title = item.name;
+
+        const actions = document.createElement('div');
+        actions.className = 'split-file-actions';
+
+        const btnView = document.createElement('span');
+        btnView.className = 'mini-btn primary';
+        btnView.textContent = '열기';
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'mini-btn danger';
+        btnDel.textContent = '삭제';
+        btnDel.onclick = async (e) => {
+          e.stopPropagation();
+          if (!confirm(`"${item.name}" 악보 파일을 삭제할까요?`)) return;
+          if (selectedPdfId === item.id) closeInlinePdf();
+          await dbDeleteQuick(item.id);
+          allQuickMedia = await dbGetAllQuick();
+          await updateStorageInfo();
+          renderQuickBoard();
+          showToast('악보 PDF를 삭제했어요.');
+        };
+
+        actions.appendChild(btnView);
+        actions.appendChild(btnDel);
+        top.appendChild(nameEl);
+        top.appendChild(actions);
+        row.appendChild(top);
+        pdfListEl.appendChild(row);
+      });
+
+      const audioListEl = document.getElementById('quickAudioList');
+      audioListEl.innerHTML = '';
+      mediaItems.forEach((item) => {
+        const url = URL.createObjectURL(item.blob);
+        quickObjectUrls.push(url);
+
+        const isVideo = (item.type && item.type.startsWith('video/')) ||
+          /\.(mp4|mov|webm|mkv|avi)$/i.test(item.name || '');
+
+        const row = document.createElement('div');
+        row.className = 'split-file-item';
+
+        const top = document.createElement('div');
+        top.className = 'split-file-top';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'split-file-name';
+        nameEl.textContent = `${isVideo ? '🎬' : '🎵'} ${item.name}`;
+        nameEl.title = item.name;
+
+        const actions = document.createElement('div');
+        actions.className = 'split-file-actions';
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'mini-btn danger';
+        btnDel.textContent = '삭제';
+        btnDel.onclick = async () => {
+          if (!confirm(`"${item.name}" 파일을 삭제할까요?`)) return;
+          await dbDeleteQuick(item.id);
+          allQuickMedia = await dbGetAllQuick();
+          await updateStorageInfo();
+          renderQuickBoard();
+          showToast('파일을 삭제했어요.');
+        };
+
+        actions.appendChild(btnDel);
+        top.appendChild(nameEl);
+        top.appendChild(actions);
+
+        const playerEl = document.createElement(isVideo ? 'video' : 'audio');
+        playerEl.className = isVideo ? 'split-video-player' : 'split-audio-player';
+        playerEl.controls = true;
+        if (isVideo) playerEl.playsInline = true;
+        playerEl.src = url;
+
+        const speedRow = document.createElement('div');
+        speedRow.className = 'audio-speed-row';
+        speedRow.innerHTML = '<span>속도:</span>';
+        [0.75, 1, 1.25].forEach((spd) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini-btn' + (spd === 1 ? ' active' : '');
+          btn.textContent = `${spd}배`;
+          btn.onclick = () => {
+            playerEl.playbackRate = spd;
+            speedRow.querySelectorAll('.mini-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+          };
+          speedRow.appendChild(btn);
+        });
+
+        row.appendChild(top);
+        row.appendChild(playerEl);
+        row.appendChild(speedRow);
+        audioListEl.appendChild(row);
+      });
+    }
+
+    async function ensurePersistentStorage() {
+      if (navigator.storage && navigator.storage.persist) {
+        try {
+          await navigator.storage.persist();
+        } catch (_) {}
+      }
+    }
+
+    async function handleQuickFiles(fileList, kind) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+
+      await ensurePersistentStorage();
+      showToast('파일을 기기에 저장하는 중입니다...');
+
+      let savedCount = 0;
+      for (const f of files) {
+        if (kind === 'pdf' && f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) {
+          showToast('PDF 파일만 올릴 수 있어요.');
+          continue;
+        }
+        const isMedia = f.type.startsWith('audio/') || f.type.startsWith('video/') ||
+          /\.(mp3|m4a|wav|aac|ogg|flac|wma|mp4|mov|webm|mkv|avi|3gp|m4v|ts|wmv)$/i.test(f.name);
+        if (kind === 'media' && !isMedia) {
+          showToast('음성 또는 영상 파일만 올릴 수 있어요.');
+          continue;
+        }
+        try {
+          await dbPutQuick({
+            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+            kind,
+            name: f.name,
+            type: f.type,
+            blob: f,
+            createdAt: Date.now()
+          });
+          savedCount++;
+        } catch (err) {
+          if (err && err.name === 'QuotaExceededError') {
+            alert('기기의 브라우저 저장 공간이 부족하여 이 파일을 저장할 수 없습니다. 불필요한 파일을 삭제한 뒤 다시 시도해 주세요.');
+          } else {
+            alert(`"${f.name}" 저장 중 오류가 발생했습니다.`);
+          }
+        }
+      }
+
+      if (savedCount > 0) {
+        allQuickMedia = await dbGetAllQuick();
+        await updateStorageInfo();
+        renderQuickBoard();
+        showToast(kind === 'pdf' ? `악보 PDF ${savedCount}개를 저장했어요!` : `음성·영상 ${savedCount}개를 저장했어요!`);
+      }
+    }
+
+    function setupDropzone(dropzoneId, inputId, kind) {
+      const dz = document.getElementById(dropzoneId);
+      const inp = document.getElementById(inputId);
+
+      inp.addEventListener('change', async (e) => {
+        await handleQuickFiles(e.target.files, kind);
+        e.target.value = '';
+      });
+
+      dz.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dz.classList.add('dragover');
+      });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        await handleQuickFiles(e.dataTransfer.files, kind);
+      });
+    }
+
+    // ==========================================
+    // 8. 이벤트 바인딩 및 초기화
+    // ==========================================
+    document.getElementById('btnCloseForm').onclick = closeFormModal;
+    document.getElementById('btnCancelForm').onclick = closeFormModal;
+    document.getElementById('btnCloseDetail').onclick = closeDetailModal;
+    document.getElementById('btnOkDetail').onclick = closeDetailModal;
+
+    document.getElementById('btnBackup').onclick = () => document.getElementById('backupModal').classList.add('open');
+    document.getElementById('btnCloseBackup').onclick = () => document.getElementById('backupModal').classList.remove('open');
+
+    document.getElementById('btnCloseLightbox').onclick = () => document.getElementById('lightbox').classList.remove('open');
+    document.getElementById('lightbox').onclick = (e) => {
+      if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('open');
+    };
+    document.getElementById('btnClosePdfModal').onclick = () => {
+      document.getElementById('pdfViewerFrame').src = 'about:blank';
+      document.getElementById('pdfModal').classList.remove('open');
+    };
+
+    document.getElementById('btnBackPdfList').onclick = closeInlinePdf;
+    setupDropzone('pdfDropzone', 'quickPdfInput', 'pdf');
+    setupDropzone('audioDropzone', 'quickAudioInput', 'media');
+
+    let editingMemoId = null;
+
+    function renderMemoList() {
+      const memos = allQuickMedia
+        .filter((m) => m.kind === 'memo_item')
+        .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+
+      document.getElementById('memoCountBadge').textContent = `${memos.length}개`;
+      const listEl = document.getElementById('quickMemoList');
+      listEl.innerHTML = '';
+
+      memos.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'split-file-item';
+
+        const top = document.createElement('div');
+        top.className = 'split-file-top';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'memo-item-title';
+        titleEl.textContent = item.title || '연습 메모';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'memo-item-date';
+        const d = new Date(item.updatedAt || item.createdAt || Date.now());
+        dateEl.textContent = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+        const metaLeft = document.createElement('div');
+        metaLeft.style.display = 'flex';
+        metaLeft.style.alignItems = 'center';
+        metaLeft.style.gap = '8px';
+        metaLeft.style.minWidth = '0';
+        metaLeft.appendChild(titleEl);
+        metaLeft.appendChild(dateEl);
+
+        const actions = document.createElement('div');
+        actions.className = 'split-file-actions';
+
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'mini-btn';
+        btnEdit.textContent = '수정';
+        btnEdit.onclick = () => {
+          editingMemoId = item.id;
+          document.getElementById('quickMemoTitle').value = item.title || '';
+          const inp = document.getElementById('quickMemoInput');
+          inp.value = item.text || '';
+          inp.focus();
+          document.getElementById('btnSaveMemo').textContent = '수정 완료';
+          document.getElementById('btnCancelMemoEdit').style.display = 'inline-flex';
+        };
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'mini-btn danger';
+        btnDel.textContent = '삭제';
+        btnDel.onclick = async () => {
+          if (!confirm('이 메모를 삭제할까요?')) return;
+          if (editingMemoId === item.id) resetMemoForm();
+          await dbDeleteQuick(item.id);
+          allQuickMedia = await dbGetAllQuick();
+          renderMemoList();
+          showToast('메모를 삭제했어요.');
+        };
+
+        actions.appendChild(btnEdit);
+        actions.appendChild(btnDel);
+        top.appendChild(metaLeft);
+        top.appendChild(actions);
+
+        const textEl = document.createElement('div');
+        textEl.className = 'memo-item-text';
+        textEl.textContent = item.text || '';
+
+        row.appendChild(top);
+        row.appendChild(textEl);
+        listEl.appendChild(row);
+      });
+    }
+
+    function resetMemoForm() {
+      editingMemoId = null;
+      document.getElementById('quickMemoTitle').value = '';
+      document.getElementById('quickMemoInput').value = '';
+      document.getElementById('btnSaveMemo').textContent = '저장';
+      document.getElementById('btnCancelMemoEdit').style.display = 'none';
+    }
+
+    async function saveMemoEntry(titleVal, textVal) {
+      const text = textVal.trim();
+      const title = titleVal.trim();
+      if (!text) {
+        showToast('연습 내용을 입력해 주세요.');
+        return false;
+      }
+      const now = Date.now();
+      const existing = editingMemoId ? allQuickMedia.find((m) => m.id === editingMemoId) : null;
+      await dbPutQuick({
+        id: existing ? existing.id : (crypto.randomUUID ? crypto.randomUUID() : String(now)),
+        kind: 'memo_item',
+        title: title || '연습 메모',
+        text,
+        createdAt: existing ? existing.createdAt : now,
+        updatedAt: now
+      });
+      allQuickMedia = await dbGetAllQuick();
+      resetMemoForm();
+      renderMemoList();
+      showToast(existing ? '메모를 수정했어요!' : '메모를 저장했어요!');
+      return true;
+    }
+
+    document.getElementById('btnCancelMemoEdit').onclick = resetMemoForm;
+
+    document.getElementById('btnSaveMemo').onclick = async () => {
+      await saveMemoEntry(
+        document.getElementById('quickMemoTitle').value,
+        document.getElementById('quickMemoInput').value
+      );
+    };
+
+    document.getElementById('btnOpenMemoPad').onclick = () => {
+      document.getElementById('modalMemoTitle').value = document.getElementById('quickMemoTitle').value;
+      document.getElementById('modalMemoInput').value = document.getElementById('quickMemoInput').value;
+      document.getElementById('memoPadModal').classList.add('open');
+      document.getElementById('modalMemoInput').focus();
+    };
+
+    document.getElementById('btnCloseMemoPad').onclick = () => document.getElementById('memoPadModal').classList.remove('open');
+    document.getElementById('btnCancelModalMemo').onclick = () => document.getElementById('memoPadModal').classList.remove('open');
+    document.getElementById('btnSaveModalMemo').onclick = async () => {
+      const ok = await saveMemoEntry(
+        document.getElementById('modalMemoTitle').value,
+        document.getElementById('modalMemoInput').value
+      );
+      if (ok) document.getElementById('memoPadModal').classList.remove('open');
+    };
+
+    // ==========================================
+    // 9. 날짜별 메모장 기능
+    // ==========================================
+    function shiftDailyDate(days) {
+      const dateInput = document.getElementById('dailyMemoDate');
+      const base = dateInput.value ? new Date(dateInput.value + 'T00:00:00') : new Date();
+      base.setDate(base.getDate() + days);
+      const y = base.getFullYear();
+      const m = String(base.getMonth() + 1).padStart(2, '0');
+      const d = String(base.getDate()).padStart(2, '0');
+      const nextStr = `${y}-${m}-${d}`;
+      dateInput.value = nextStr;
+      loadDailyMemoForDate(nextStr);
+      renderDailyMemoList();
+    }
+
+    document.getElementById('btnPrevDay').onclick = () => shiftDailyDate(-1);
+    document.getElementById('btnNextDay').onclick = () => shiftDailyDate(1);
+    document.getElementById('btnTodayDay').onclick = () => {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      document.getElementById('dailyMemoDate').value = todayStr;
+      loadDailyMemoForDate(todayStr);
+      renderDailyMemoList();
+    };
+
+    function loadDailyMemoForDate(dateStr) {
+      const found = allQuickMedia.find((m) => m.kind === 'daily_memo' && m.date === dateStr);
+      document.getElementById('dailyMemoInput').value = found ? (found.text || '') : '';
+      document.getElementById('btnDeleteDailyMemo').style.display = found ? 'inline-flex' : 'none';
+    }
+
+    function renderDailyMemoList() {
+      const items = allQuickMedia
+        .filter((m) => m.kind === 'daily_memo')
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      document.getElementById('dailyMemoCountBadge').textContent = `${items.length}일`;
+      const listEl = document.getElementById('dailyMemoList');
+      listEl.innerHTML = '';
+
+      if (items.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.88rem; padding:18px;">아직 날짜별로 저장된 메모가 없어요.</div>';
+        return;
+      }
+
+      const currentSelected = document.getElementById('dailyMemoDate').value;
+      items.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'split-file-item clickable';
+        if (item.date === currentSelected) {
+          row.style.borderColor = 'var(--primary)';
+          row.style.background = 'var(--primary-light)';
+        }
+        row.onclick = () => {
+          document.getElementById('dailyMemoDate').value = item.date;
+          loadDailyMemoForDate(item.date);
+          renderDailyMemoList();
+        };
+
+        const top = document.createElement('div');
+        top.className = 'split-file-top';
+        const title = document.createElement('div');
+        title.className = 'memo-item-title';
+        title.textContent = `📅 ${item.date}`;
+
+        const actions = document.createElement('div');
+        actions.className = 'split-file-actions';
+
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'mini-btn';
+        btnEdit.textContent = '수정';
+        btnEdit.onclick = (e) => {
+          e.stopPropagation();
+          document.getElementById('dailyMemoDate').value = item.date;
+          loadDailyMemoForDate(item.date);
+          renderDailyMemoList();
+          document.getElementById('dailyMemoInput').focus();
+        };
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'mini-btn danger';
+        btnDel.textContent = '삭제';
+        btnDel.onclick = async (e) => {
+          e.stopPropagation();
+          if (!confirm(`${item.date} 날짜의 메모를 삭제할까요?`)) return;
+          await dbDeleteQuick(item.id);
+          allQuickMedia = await dbGetAllQuick();
+          loadDailyMemoForDate(document.getElementById('dailyMemoDate').value);
+          renderDailyMemoList();
+          showToast(`${item.date} 메모를 삭제했어요.`);
+        };
+
+        actions.appendChild(btnEdit);
+        actions.appendChild(btnDel);
+        top.appendChild(title);
+        top.appendChild(actions);
+
+        const preview = document.createElement('div');
+        preview.className = 'memo-item-text';
+        preview.style.display = '-webkit-box';
+        preview.style.webkitLineClamp = '2';
+        preview.style.webkitBoxOrient = 'vertical';
+        preview.style.overflow = 'hidden';
+        preview.textContent = item.text || '';
+
+        row.appendChild(top);
+        row.appendChild(preview);
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById('btnNewDailyMemo').onclick = () => {
+      const dateInput = document.getElementById('dailyMemoDate');
+      dateInput.value = '';
+      document.getElementById('dailyMemoInput').value = '';
+      document.getElementById('btnDeleteDailyMemo').style.display = 'none';
+      renderDailyMemoList();
+      if (dateInput.showPicker) {
+        try { dateInput.showPicker(); } catch (_) {}
+      }
+      dateInput.focus();
+      showToast('원하는 날짜를 고르고 메모를 적은 뒤 저장을 눌러주세요.');
+    };
+
+    document.getElementById('btnDailyMemo').onclick = () => {
+      const dateInput = document.getElementById('dailyMemoDate');
+      if (!dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+      loadDailyMemoForDate(dateInput.value);
+      renderDailyMemoList();
+      document.getElementById('dailyMemoModal').classList.add('open');
+    };
+
+    document.getElementById('dailyMemoDate').addEventListener('change', (e) => {
+      loadDailyMemoForDate(e.target.value);
+      renderDailyMemoList();
+    });
+
+    document.getElementById('btnSaveDailyMemo').onclick = async () => {
+      const dateStr = document.getElementById('dailyMemoDate').value;
+      const text = document.getElementById('dailyMemoInput').value.trim();
+      if (!dateStr) {
+        showToast('날짜를 선택해 주세요.');
+        return;
+      }
+      if (!text) {
+        showToast('메모 내용을 입력해 주세요.');
+        return;
+      }
+      await dbPutQuick({
+        id: `daily_${dateStr}`,
+        kind: 'daily_memo',
+        date: dateStr,
+        text,
+        updatedAt: Date.now()
+      });
+      allQuickMedia = await dbGetAllQuick();
+      loadDailyMemoForDate(dateStr);
+      renderDailyMemoList();
+      showToast(`${dateStr} 메모를 저장했어요!`);
+    };
+
+    document.getElementById('btnDeleteDailyMemo').onclick = async () => {
+      const dateStr = document.getElementById('dailyMemoDate').value;
+      if (!dateStr) return;
+      if (!confirm(`${dateStr} 날짜의 메모를 삭제할까요?`)) return;
+      await dbDeleteQuick(`daily_${dateStr}`);
+      allQuickMedia = await dbGetAllQuick();
+      loadDailyMemoForDate(dateStr);
+      renderDailyMemoList();
+      showToast(`${dateStr} 메모를 삭제했어요.`);
+    };
+
+    document.getElementById('btnCloseDailyMemo').onclick = () => document.getElementById('dailyMemoModal').classList.remove('open');
+    document.getElementById('btnOkDailyMemo').onclick = () => document.getElementById('dailyMemoModal').classList.remove('open');
+
+    (async function init() {
+      db = await openDB();
+      await ensurePersistentStorage();
+      allSongs = await dbGetAll();
+      allQuickMedia = await dbGetAllQuick();
+      await updateStorageInfo();
+      renderQuickBoard();
+      renderMemoList();
+    })();
+  </script>
+</body>
+</html>
