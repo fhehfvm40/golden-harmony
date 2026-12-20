@@ -1358,7 +1358,16 @@
             <button type="button" class="mini-btn" id="btnBackPdfList">← 목록으로</button>
             <div class="pdf-reader-title" id="inlinePdfTitle">악보</div>
             <button type="button" class="mini-btn" id="btnTogglePdfPen">🖊️ 볼펜</button>
+            <button type="button" class="mini-btn" id="btnToggleLinkedDrawer">🎵 음성·메모</button>
             <a id="inlinePdfOpenTab" target="_blank" class="mini-btn primary" style="text-decoration:none;">새 창</a>
+          </div>
+          <div id="scoreLinkedDrawer" style="display:none; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px; max-height:36vh; overflow-y:auto; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.88rem; color:var(--primary-dark);" id="drawerScoreTitle">이 악보에 연결된 음성 · 메모</strong>
+              <button type="button" class="mini-btn" id="btnCloseLinkedDrawer">닫기</button>
+            </div>
+            <div id="drawerAudioList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div id="drawerMemoList" style="display:flex; flex-direction:column; gap:6px;"></div>
           </div>
           <div class="pdf-pen-bar" id="pdfPenBar">
             <div class="pen-group">
@@ -1402,7 +1411,7 @@
               <div class="icon-badge">🎬</div>
               <div>
                 <h2>음성 및 영상</h2>
-                <p>음성·동영상을 올리고 바로 재생하세요</p>
+                <p id="audioLinkedDesc">왼쪽에서 악보를 선택하면 해당 곡에 연동됩니다</p>
               </div>
             </div>
             <span class="split-count" id="audioCountBadge">0개</span>
@@ -1424,7 +1433,7 @@
               <div class="icon-badge">📝</div>
               <div>
                 <h2>연습 메모장</h2>
-                <p>연습 내용을 적고 저장·수정·삭제하세요</p>
+                <p id="memoLinkedDesc">왼쪽에서 악보를 선택하면 해당 곡에 연동됩니다</p>
               </div>
             </div>
             <span class="split-count" id="memoCountBadge">0개</span>
@@ -2341,6 +2350,7 @@
     // 7. 악보 PDF(목록->보기) / 음성·영상 2분할 보드
     // ==========================================
     let selectedPdfId = null;
+    let activeScoreId = null;
     let pdfPenActive = false;
     let penColor = '#ef4444';
     let penSize = 1.5;
@@ -2433,9 +2443,13 @@
 
     async function openInlinePdf(item, url) {
       selectedPdfId = item.id;
+      activeScoreId = item.id;
+      renderQuickBoard();
+      renderMemoList();
       document.body.style.overflow = 'hidden';
       document.getElementById('pdfReaderView').classList.add('active');
       document.getElementById('inlinePdfTitle').textContent = item.name;
+      renderLinkedDrawer();
       const isImg = isScoreImage(item);
       const pdfFrame = document.getElementById('leftPdfFrame');
       const pagesContainer = document.getElementById('pdfPagesContainer');
@@ -2489,7 +2503,83 @@
       document.getElementById('leftImageViewer').style.display = 'none';
       document.getElementById('leftPdfFrame').style.display = 'block';
       document.getElementById('pdfReaderView').classList.remove('active');
+      document.getElementById('scoreLinkedDrawer').style.display = 'none';
+      document.getElementById('btnToggleLinkedDrawer').classList.remove('active');
+      renderQuickBoard();
+      renderMemoList();
     }
+
+    function renderLinkedDrawer() {
+      const titleEl = document.getElementById('drawerScoreTitle');
+      const audioBox = document.getElementById('drawerAudioList');
+      const memoBox = document.getElementById('drawerMemoList');
+      if (!activeScoreId) return;
+
+      const score = allQuickMedia.find((m) => m.id === activeScoreId);
+      titleEl.textContent = `🎵 ${score ? score.name : '이 악보'} — 연결된 음성·메모`;
+
+      const linkedMedia = allQuickMedia.filter(
+        (m) => (m.kind === 'audio' || m.kind === 'video' || m.kind === 'media') && m.scoreId === activeScoreId
+      );
+      audioBox.innerHTML = '';
+      if (linkedMedia.length === 0) {
+        audioBox.innerHTML = '<div style="font-size:0.84rem; color:var(--text-muted);">연결된 음성·영상이 없습니다. 목록 화면 오른쪽에서 올려주세요.</div>';
+      } else {
+        linkedMedia.forEach((m) => {
+          const url = URL.createObjectURL(m.blob);
+          quickObjectUrls.push(url);
+          const isVideo = (m.type && m.type.startsWith('video/')) || /\.(mp4|mov|webm|mkv|avi|3gp|m4v|ts|wmv)$/i.test(m.name || '');
+          const wrap = document.createElement('div');
+          wrap.className = 'split-file-item';
+          const name = document.createElement('div');
+          name.className = 'split-file-name';
+          name.textContent = `${isVideo ? '🎬' : '🎵'} ${m.name}`;
+          const pl = document.createElement(isVideo ? 'video' : 'audio');
+          pl.className = isVideo ? 'split-video-player' : 'split-audio-player';
+          pl.controls = true;
+          if (isVideo) pl.playsInline = true;
+          pl.src = url;
+          wrap.appendChild(name);
+          wrap.appendChild(pl);
+          audioBox.appendChild(wrap);
+        });
+      }
+
+      const linkedMemos = allQuickMedia
+        .filter((m) => m.kind === 'memo_item' && m.scoreId === activeScoreId)
+        .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+      memoBox.innerHTML = '';
+      if (linkedMemos.length === 0) {
+        memoBox.innerHTML = '<div style="font-size:0.84rem; color:var(--text-muted);">연결된 연습 메모가 없습니다.</div>';
+      } else {
+        linkedMemos.forEach((mm) => {
+          const card = document.createElement('div');
+          card.className = 'split-file-item';
+          const t = document.createElement('div');
+          t.className = 'memo-item-title';
+          t.textContent = `📝 ${mm.title || '연습 메모'}`;
+          const body = document.createElement('div');
+          body.className = 'memo-item-text';
+          body.textContent = mm.text || '';
+          card.appendChild(t);
+          card.appendChild(body);
+          memoBox.appendChild(card);
+        });
+      }
+    }
+
+    document.getElementById('btnToggleLinkedDrawer').onclick = () => {
+      const drawer = document.getElementById('scoreLinkedDrawer');
+      const btn = document.getElementById('btnToggleLinkedDrawer');
+      const isOpen = drawer.style.display === 'flex';
+      drawer.style.display = isOpen ? 'none' : 'flex';
+      btn.classList.toggle('active', !isOpen);
+      if (!isOpen) renderLinkedDrawer();
+    };
+    document.getElementById('btnCloseLinkedDrawer').onclick = () => {
+      document.getElementById('scoreLinkedDrawer').style.display = 'none';
+      document.getElementById('btnToggleLinkedDrawer').classList.remove('active');
+    };
 
     document.getElementById('btnTogglePdfPen').onclick = () => {
       pdfPenActive = !pdfPenActive;
@@ -2759,8 +2849,31 @@
       const pdfs = allQuickMedia
         .filter((m) => m.kind === 'pdf')
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (activeScoreId && !pdfs.some((p) => p.id === activeScoreId)) {
+        activeScoreId = null;
+      }
+
+      const activeScore = activeScoreId ? pdfs.find((p) => p.id === activeScoreId) : null;
+      const audioDesc = document.getElementById('audioLinkedDesc');
+      const memoDesc = document.getElementById('memoLinkedDesc');
+      if (audioDesc) {
+        audioDesc.textContent = activeScore
+          ? `📄 "${activeScore.name}" 에 연결됨`
+          : '왼쪽에서 악보를 선택하면 해당 곡에 연동됩니다';
+      }
+      if (memoDesc) {
+        memoDesc.textContent = activeScore
+          ? `📄 "${activeScore.name}" 에 연결됨`
+          : '왼쪽에서 악보를 선택하면 해당 곡에 연동됩니다';
+      }
+
       const mediaItems = allQuickMedia
-        .filter((m) => m.kind === 'audio' || m.kind === 'video' || m.kind === 'media')
+        .filter((m) => {
+          const isMediaKind = m.kind === 'audio' || m.kind === 'video' || m.kind === 'media';
+          if (!isMediaKind) return false;
+          return activeScoreId ? m.scoreId === activeScoreId : !m.scoreId;
+        })
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       document.getElementById('pdfCountBadge').textContent = `${pdfs.length}개`;
@@ -2784,6 +2897,10 @@
 
         const row = document.createElement('div');
         row.className = 'split-file-item clickable';
+        if (activeScoreId === item.id) {
+          row.style.borderColor = 'var(--primary)';
+          row.style.background = 'var(--primary-light)';
+        }
         row.onclick = () => openInlinePdf(item, url);
 
         const top = document.createElement('div');
@@ -2797,6 +2914,18 @@
         const actions = document.createElement('div');
         actions.className = 'split-file-actions';
 
+        const btnSelect = document.createElement('button');
+        btnSelect.type = 'button';
+        btnSelect.className = 'mini-btn' + (activeScoreId === item.id ? ' active' : '');
+        btnSelect.textContent = activeScoreId === item.id ? '연동 중' : '연동';
+        btnSelect.onclick = (e) => {
+          e.stopPropagation();
+          activeScoreId = activeScoreId === item.id ? null : item.id;
+          resetMemoForm();
+          renderQuickBoard();
+          renderMemoList();
+        };
+
         const btnView = document.createElement('span');
         btnView.className = 'mini-btn primary';
         btnView.textContent = '열기';
@@ -2809,13 +2938,16 @@
           e.stopPropagation();
           if (!confirm(`"${item.name}" 악보 파일을 삭제할까요?`)) return;
           if (selectedPdfId === item.id) closeInlinePdf();
+          if (activeScoreId === item.id) activeScoreId = null;
           await dbDeleteQuick(item.id);
           allQuickMedia = await dbGetAllQuick();
           await updateStorageInfo();
           renderQuickBoard();
-          showToast('악보 PDF를 삭제했어요.');
+          renderMemoList();
+          showToast('악보 파일을 삭제했어요.');
         };
 
+        actions.appendChild(btnSelect);
         actions.appendChild(btnView);
         actions.appendChild(btnDel);
         top.appendChild(nameEl);
@@ -2932,6 +3064,7 @@
           await dbPutQuick({
             id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
             kind,
+            scoreId: kind === 'media' ? (activeScoreId || null) : null,
             name: f.name,
             type: f.type,
             blob: f,
@@ -3004,7 +3137,10 @@
 
     function renderMemoList() {
       const memos = allQuickMedia
-        .filter((m) => m.kind === 'memo_item')
+        .filter((m) => {
+          if (m.kind !== 'memo_item') return false;
+          return activeScoreId ? m.scoreId === activeScoreId : !m.scoreId;
+        })
         .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
 
       document.getElementById('memoCountBadge').textContent = `${memos.length}개`;
@@ -3100,6 +3236,7 @@
       await dbPutQuick({
         id: existing ? existing.id : (crypto.randomUUID ? crypto.randomUUID() : String(now)),
         kind: 'memo_item',
+        scoreId: existing ? (existing.scoreId || null) : (activeScoreId || null),
         title: title || '연습 메모',
         text,
         createdAt: existing ? existing.createdAt : now,
