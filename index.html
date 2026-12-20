@@ -1382,7 +1382,7 @@
             </div>
           </div>
           <div class="pdf-stage-wrap" id="pdfStageWrap">
-            <div id="pdfZoomLayer" style="position:relative; width:100%; height:100%; transform-origin: 0 0;">
+            <div id="pdfZoomLayer" style="position:relative; width:100%; height:100%; transform-origin: 0 0; will-change: transform;">
               <div id="pdfPagesContainer" style="width:100%; height:100%; overflow-y:auto; display:none; padding:6px; box-sizing:border-box; background:#f3efe8;"></div>
               <iframe id="leftPdfFrame" class="pdf-inline-frame" title="악보 PDF 보기"></iframe>
               <img id="leftImageViewer" alt="악보 사진 보기" style="display:none; width:100%; height:100%; object-fit:contain; background:#fff;" />
@@ -2568,13 +2568,20 @@
     let pinchStartPanX = 0;
     let pinchStartPanY = 0;
 
+    let zoomRafPending = false;
+
     function applyPdfZoom() {
-      const layer = document.getElementById('pdfZoomLayer');
-      if (layer) {
-        layer.style.transform = `translate(${stagePanX}px, ${stagePanY}px) scale(${stageScale})`;
-      }
-      const btn = document.getElementById('btnZoomReset');
-      if (btn) btn.textContent = `${Math.round(stageScale * 100)}%`;
+      if (zoomRafPending) return;
+      zoomRafPending = true;
+      requestAnimationFrame(() => {
+        zoomRafPending = false;
+        const layer = document.getElementById('pdfZoomLayer');
+        if (layer) {
+          layer.style.transform = `translate3d(${stagePanX}px, ${stagePanY}px, 0) scale(${stageScale})`;
+        }
+        const btn = document.getElementById('btnZoomReset');
+        if (btn) btn.textContent = `${Math.round(stageScale * 100)}%`;
+      });
     }
 
     function resetPdfZoom() {
@@ -2595,6 +2602,7 @@
     }
 
     let pinchStartScrollTop = 0;
+    let pinchGestureType = null; // 'scroll' | 'zoom'
 
     function cancelStrokeForMultiTouch() {
       isPinchZooming = true;
@@ -2620,6 +2628,7 @@
       if (e.touches.length >= 2) {
         e.preventDefault();
         cancelStrokeForMultiTouch();
+        pinchGestureType = null;
         pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
         pinchStartScale = stageScale;
         pinchStartCenter = getTouchCenter(e.touches[0], e.touches[1]);
@@ -2635,34 +2644,35 @@
         e.preventDefault();
         const curDist = getTouchDist(e.touches[0], e.touches[1]);
         const curCenter = getTouchCenter(e.touches[0], e.touches[1]);
-        const nextScale = Math.min(Math.max(pinchStartScale * (curDist / (pinchStartDist || 1)), 1), 4);
         const deltaX = curCenter.x - pinchStartCenter.x;
         const deltaY = curCenter.y - pinchStartCenter.y;
+        const distDiff = Math.abs(curDist - pinchStartDist);
 
         const pagesEl = document.getElementById('pdfPagesContainer');
         const isPdfScrollable = pagesEl && pagesEl.style.display !== 'none' && pagesEl.scrollHeight > pagesEl.clientHeight;
 
-        if (nextScale <= 1.02 && isPdfScrollable) {
-          stageScale = 1;
-          stagePanX = 0;
-          stagePanY = 0;
-          pagesEl.scrollTop = pinchStartScrollTop - deltaY;
-        } else {
-          const rect = pdfStageWrap.getBoundingClientRect();
-          const originX = pinchStartCenter.x - rect.left;
-          const originY = pinchStartCenter.y - rect.top;
-          const scaleRatio = nextScale / pinchStartScale;
-
-          stagePanX = originX - (originX - pinchStartPanX) * scaleRatio + deltaX;
-          stagePanY = originY - (originY - pinchStartPanY) * scaleRatio + deltaY;
-          stageScale = nextScale;
-
-          if (stageScale <= 1.01) {
-            stageScale = 1;
-            stagePanX = 0;
-            stagePanY = 0;
+        if (!pinchGestureType) {
+          if (isPdfScrollable && pinchStartScale <= 1.02 && distDiff < 18 && Math.abs(deltaY) > 6) {
+            pinchGestureType = 'scroll';
+          } else if (distDiff >= 10 || Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
+            pinchGestureType = 'zoom';
           }
         }
+
+        if (pinchGestureType === 'scroll' && isPdfScrollable) {
+          pagesEl.scrollTop = pinchStartScrollTop - deltaY;
+          return;
+        }
+
+        const nextScale = Math.min(Math.max(pinchStartScale * (curDist / (pinchStartDist || 1)), 0.8), 4);
+        const rect = pdfStageWrap.getBoundingClientRect();
+        const originX = pinchStartCenter.x - rect.left;
+        const originY = pinchStartCenter.y - rect.top;
+        const scaleRatio = nextScale / pinchStartScale;
+
+        stagePanX = originX - (originX - pinchStartPanX) * scaleRatio + deltaX;
+        stagePanY = originY - (originY - pinchStartPanY) * scaleRatio + deltaY;
+        stageScale = nextScale;
         applyPdfZoom();
       }
     }, { passive: false });
@@ -2670,6 +2680,7 @@
     pdfStageWrap.addEventListener('touchend', (e) => {
       if (e.touches.length === 0) {
         isPinchZooming = false;
+        pinchGestureType = null;
         activePointers.clear();
         pdfCanvas.style.pointerEvents = '';
       }
@@ -2677,6 +2688,7 @@
 
     pdfStageWrap.addEventListener('touchcancel', () => {
       isPinchZooming = false;
+      pinchGestureType = null;
       activePointers.clear();
       pdfCanvas.style.pointerEvents = '';
     }, { passive: true });
