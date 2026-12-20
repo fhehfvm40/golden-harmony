@@ -1365,8 +1365,8 @@
               <label for="penSizeRange" style="font-size:0.78rem; font-weight:700; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
                 굵기
                 <span id="penSizePreview" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#ef4444;"></span>
-                <input type="range" id="penSizeRange" min="1" max="20" step="1" value="3" style="width:88px; accent-color:var(--primary); cursor:pointer;" />
-                <span id="penSizeLabel" style="min-width:28px; color:var(--text);">3</span>
+                <input type="range" id="penSizeRange" min="1" max="15" step="1" value="2" style="width:88px; accent-color:var(--primary); cursor:pointer;" />
+                <span id="penSizeLabel" style="min-width:28px; color:var(--text);">2</span>
               </label>
               <button type="button" class="mini-btn" id="btnPenEraser">지우개</button>
               <button type="button" class="mini-btn" id="btnPenUndo">되돌리기</button>
@@ -2331,9 +2331,11 @@
     let selectedPdfId = null;
     let pdfPenActive = false;
     let penColor = '#ef4444';
-    let penSize = 3;
+    let penSize = 2;
     let penErasing = false;
     let isDrawingPdf = false;
+    let lastPdfPoint = null;
+    let pdfDpr = Math.min(window.devicePixelRatio || 1, 2.5);
     let penHistory = [];
 
     const pdfCanvas = document.getElementById('pdfDrawCanvas');
@@ -2343,15 +2345,16 @@
       const wrap = document.getElementById('pdfStageWrap');
       const w = wrap.clientWidth || 400;
       const h = wrap.clientHeight || 420;
+      pdfDpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const prevData = restoreUrl || (pdfCanvas.width > 0 && pdfCanvas.height > 0 ? pdfCanvas.toDataURL() : null);
 
-      pdfCanvas.width = w;
-      pdfCanvas.height = h;
-      pdfCtx.clearRect(0, 0, w, h);
+      pdfCanvas.width = Math.round(w * pdfDpr);
+      pdfCanvas.height = Math.round(h * pdfDpr);
+      pdfCtx.clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
 
       if (prevData) {
         const img = new Image();
-        img.onload = () => pdfCtx.drawImage(img, 0, 0, w, h);
+        img.onload = () => pdfCtx.drawImage(img, 0, 0, pdfCanvas.width, pdfCanvas.height);
         img.src = prevData;
       }
     }
@@ -2545,11 +2548,11 @@
       if (penHistory.length > 25) penHistory.shift();
       isDrawingPdf = true;
       const pt = getCanvasPoint(e);
-      pdfCtx.beginPath();
-      pdfCtx.moveTo(pt.x, pt.y);
+      lastPdfPoint = pt;
+
       pdfCtx.lineCap = 'round';
       pdfCtx.lineJoin = 'round';
-      pdfCtx.lineWidth = penErasing ? Math.max(penSize * 4, 16) : penSize;
+      pdfCtx.lineWidth = (penErasing ? Math.max(penSize * 3.5, 14) : penSize) * pdfDpr;
       if (penErasing) {
         pdfCtx.globalCompositeOperation = 'destination-out';
         pdfCtx.strokeStyle = 'rgba(0,0,0,1)';
@@ -2557,19 +2560,26 @@
         pdfCtx.globalCompositeOperation = 'source-over';
         pdfCtx.strokeStyle = penColor;
       }
+      pdfCtx.beginPath();
+      pdfCtx.moveTo(pt.x, pt.y);
+      pdfCtx.lineTo(pt.x + 0.01, pt.y + 0.01);
+      pdfCtx.stroke();
     });
 
     pdfCanvas.addEventListener('pointermove', (e) => {
-      if (!isDrawingPdf || !pdfPenActive) return;
+      if (!isDrawingPdf || !pdfPenActive || !lastPdfPoint) return;
       const pt = getCanvasPoint(e);
+      pdfCtx.beginPath();
+      pdfCtx.moveTo(lastPdfPoint.x, lastPdfPoint.y);
       pdfCtx.lineTo(pt.x, pt.y);
       pdfCtx.stroke();
+      lastPdfPoint = pt;
     });
 
     async function endPdfStroke() {
       if (!isDrawingPdf) return;
       isDrawingPdf = false;
-      pdfCtx.closePath();
+      lastPdfPoint = null;
       pdfCtx.globalCompositeOperation = 'source-over';
       await savePdfDrawing();
     }
