@@ -719,6 +719,13 @@
 
     .pdf-reader-view.active {
       display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: var(--surface);
+      padding: 12px;
+      height: 100dvh;
+      box-sizing: border-box;
     }
 
     .pdf-reader-bar {
@@ -2420,7 +2427,7 @@
 
     function openInlinePdf(item, url) {
       selectedPdfId = item.id;
-      document.getElementById('pdfListView').style.display = 'none';
+      document.body.style.overflow = 'hidden';
       document.getElementById('pdfReaderView').classList.add('active');
       document.getElementById('inlinePdfTitle').textContent = item.name;
       const isImg = isScoreImage(item);
@@ -2442,6 +2449,12 @@
       }
       document.getElementById('inlinePdfOpenTab').href = url;
       penHistory = [];
+      pdfPenActive = true;
+      pdfCanvas.classList.add('drawing-active');
+      document.getElementById('pdfPenBar').classList.add('open');
+      const penBtn = document.getElementById('btnTogglePdfPen');
+      penBtn.classList.add('active');
+      penBtn.textContent = '🖊️ 볼펜 중';
       requestAnimationFrame(() => syncPdfCanvasSize(item.drawingDataUrl || null));
     }
 
@@ -2452,6 +2465,7 @@
 
     function closeInlinePdf() {
       selectedPdfId = null;
+      document.body.style.overflow = '';
       pdfPenActive = false;
       pdfCanvas.classList.remove('drawing-active');
       document.getElementById('pdfPenBar').classList.remove('open');
@@ -2464,7 +2478,6 @@
       document.getElementById('leftImageViewer').style.display = 'none';
       document.getElementById('leftPdfFrame').style.display = 'block';
       document.getElementById('pdfReaderView').classList.remove('active');
-      document.getElementById('pdfListView').style.display = 'flex';
     }
 
     document.getElementById('btnTogglePdfPen').onclick = () => {
