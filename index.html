@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   <title>금빛하모니</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #fdfaf5;
@@ -1369,6 +1370,7 @@
             </div>
           </div>
           <div class="pdf-stage-wrap" id="pdfStageWrap">
+            <div id="pdfPagesContainer" style="width:100%; height:100%; overflow-y:auto; display:none; padding:6px; box-sizing:border-box; background:#f3efe8;"></div>
             <iframe id="leftPdfFrame" class="pdf-inline-frame" title="악보 PDF 보기"></iframe>
             <img id="leftImageViewer" alt="악보 사진 보기" style="display:none; width:100%; height:100%; object-fit:contain; background:#fff;" />
             <canvas id="pdfDrawCanvas" class="pdf-draw-canvas"></canvas>
@@ -2358,6 +2360,55 @@
       await dbPutQuick(item);
     }
 
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    async function renderPdfPagesMobileSafe(blob, pagesContainer, fallbackFrame, url) {
+      if (!window.pdfjsLib) {
+        pagesContainer.style.display = 'none';
+        fallbackFrame.style.display = 'block';
+        fallbackFrame.src = url;
+        return;
+      }
+      fallbackFrame.style.display = 'none';
+      fallbackFrame.src = 'about:blank';
+      pagesContainer.style.display = 'block';
+      pagesContainer.innerHTML = '<div style="padding:24px; text-align:center; color:var(--text-muted); font-weight:700;">악보 PDF를 불러오는 중...</div>';
+
+      try {
+        const buffer = await blob.arrayBuffer();
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+        pagesContainer.innerHTML = '';
+        const targetWidth = Math.max((pagesContainer.clientWidth || 340) - 16, 260);
+
+        for (let num = 1; num <= pdfDoc.numPages; num++) {
+          const page = await pdfDoc.getPage(num);
+          const unscaled = page.getViewport({ scale: 1 });
+          const scale = (targetWidth / unscaled.width) * (window.devicePixelRatio > 1 ? 1.5 : 1.2);
+          const viewport = page.getViewport({ scale });
+
+          const pageCanvas = document.createElement('canvas');
+          pageCanvas.width = viewport.width;
+          pageCanvas.height = viewport.height;
+          pageCanvas.style.width = '100%';
+          pageCanvas.style.height = 'auto';
+          pageCanvas.style.display = 'block';
+          pageCanvas.style.marginBottom = '8px';
+          pageCanvas.style.borderRadius = '8px';
+          pageCanvas.style.background = '#fff';
+          pageCanvas.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)';
+
+          pagesContainer.appendChild(pageCanvas);
+          await page.render({ canvasContext: pageCanvas.getContext('2d'), viewport }).promise;
+        }
+      } catch (err) {
+        pagesContainer.style.display = 'none';
+        fallbackFrame.style.display = 'block';
+        fallbackFrame.src = url;
+      }
+    }
+
     function openInlinePdf(item, url) {
       selectedPdfId = item.id;
       document.getElementById('pdfListView').style.display = 'none';
@@ -2365,17 +2416,20 @@
       document.getElementById('inlinePdfTitle').textContent = item.name;
       const isImg = isScoreImage(item);
       const pdfFrame = document.getElementById('leftPdfFrame');
+      const pagesContainer = document.getElementById('pdfPagesContainer');
       const imgViewer = document.getElementById('leftImageViewer');
+
       if (isImg) {
         pdfFrame.style.display = 'none';
         pdfFrame.src = 'about:blank';
+        pagesContainer.style.display = 'none';
+        pagesContainer.innerHTML = '';
         imgViewer.style.display = 'block';
         imgViewer.src = url;
       } else {
         imgViewer.style.display = 'none';
         imgViewer.src = '';
-        pdfFrame.style.display = 'block';
-        pdfFrame.src = url;
+        renderPdfPagesMobileSafe(item.blob, pagesContainer, pdfFrame, url);
       }
       document.getElementById('inlinePdfOpenTab').href = url;
       penHistory = [];
@@ -2395,6 +2449,8 @@
       document.getElementById('btnTogglePdfPen').classList.remove('active');
       document.getElementById('btnTogglePdfPen').textContent = '✏️ 필기';
       document.getElementById('leftPdfFrame').src = 'about:blank';
+      document.getElementById('pdfPagesContainer').innerHTML = '';
+      document.getElementById('pdfPagesContainer').style.display = 'none';
       document.getElementById('leftImageViewer').src = '';
       document.getElementById('leftImageViewer').style.display = 'none';
       document.getElementById('leftPdfFrame').style.display = 'block';
@@ -2667,8 +2723,14 @@
 
       let savedCount = 0;
       for (const f of files) {
-        const isPdfOrImg = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf') ||
+        let isPdfOrImg = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf') ||
           f.type.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|bmp|heic)$/i.test(f.name);
+        if (kind === 'pdf' && !isPdfOrImg) {
+          try {
+            const headText = await f.slice(0, 5).text();
+            if (headText.startsWith('%PDF')) isPdfOrImg = true;
+          } catch (_) {}
+        }
         if (kind === 'pdf' && !isPdfOrImg) {
           showToast('PDF 또는 사진 파일만 올릴 수 있어요.');
           continue;
