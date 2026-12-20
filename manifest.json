@@ -1,0 +1,23 @@
+{
+  "name": "금빛하모니",
+  "short_name": "금빛하모니",
+  "description": "악보 PDF · 음성 및 영상 · 연습 메모를 한곳에 모으는 노래교실 수첩",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fdfaf5",
+  "theme_color": "#d95d39",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
