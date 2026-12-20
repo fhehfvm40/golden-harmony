@@ -1378,13 +1378,16 @@
               <button type="button" class="mini-btn" id="btnPenEraser">지우개</button>
               <button type="button" class="mini-btn" id="btnPenUndo">되돌리기</button>
               <button type="button" class="mini-btn danger" id="btnPenClear">전체 지우기</button>
+              <button type="button" class="mini-btn" id="btnZoomReset" title="확대/이동을 원래대로 돌립니다">100%</button>
             </div>
           </div>
           <div class="pdf-stage-wrap" id="pdfStageWrap">
-            <div id="pdfPagesContainer" style="width:100%; height:100%; overflow-y:auto; display:none; padding:6px; box-sizing:border-box; background:#f3efe8;"></div>
-            <iframe id="leftPdfFrame" class="pdf-inline-frame" title="악보 PDF 보기"></iframe>
-            <img id="leftImageViewer" alt="악보 사진 보기" style="display:none; width:100%; height:100%; object-fit:contain; background:#fff;" />
-            <canvas id="pdfDrawCanvas" class="pdf-draw-canvas"></canvas>
+            <div id="pdfZoomLayer" style="position:relative; width:100%; height:100%; transform-origin: 0 0;">
+              <div id="pdfPagesContainer" style="width:100%; height:100%; overflow-y:auto; display:none; padding:6px; box-sizing:border-box; background:#f3efe8;"></div>
+              <iframe id="leftPdfFrame" class="pdf-inline-frame" title="악보 PDF 보기"></iframe>
+              <img id="leftImageViewer" alt="악보 사진 보기" style="display:none; width:100%; height:100%; object-fit:contain; background:#fff;" />
+              <canvas id="pdfDrawCanvas" class="pdf-draw-canvas"></canvas>
+            </div>
           </div>
         </div>
       </div>
@@ -2448,6 +2451,7 @@
         renderPdfPagesMobileSafe(item.blob, pagesContainer, pdfFrame, url);
       }
       document.getElementById('inlinePdfOpenTab').href = url;
+      resetPdfZoom();
       penHistory = [];
       pdfPenActive = true;
       pdfCanvas.classList.add('drawing-active');
@@ -2555,6 +2559,41 @@
       };
     }
 
+    let stageScale = 1;
+    let stagePanX = 0;
+    let stagePanY = 0;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let pinchStartCenter = null;
+    let pinchStartPanX = 0;
+    let pinchStartPanY = 0;
+
+    function applyPdfZoom() {
+      const layer = document.getElementById('pdfZoomLayer');
+      if (layer) {
+        layer.style.transform = `translate(${stagePanX}px, ${stagePanY}px) scale(${stageScale})`;
+      }
+      const btn = document.getElementById('btnZoomReset');
+      if (btn) btn.textContent = `${Math.round(stageScale * 100)}%`;
+    }
+
+    function resetPdfZoom() {
+      stageScale = 1;
+      stagePanX = 0;
+      stagePanY = 0;
+      applyPdfZoom();
+    }
+
+    document.getElementById('btnZoomReset').onclick = resetPdfZoom;
+
+    function getTouchDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    function getTouchCenter(t1, t2) {
+      return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
+    }
+
     function cancelStrokeForMultiTouch() {
       isPinchZooming = true;
       if (isDrawingPdf) {
@@ -2569,28 +2608,57 @@
           img.src = prev;
         }
       }
-      pdfCanvas.style.pointerEvents = 'none';
     }
 
-    document.getElementById('pdfStageWrap').addEventListener('touchstart', (e) => {
-      if (!pdfPenActive) return;
-      if (e.touches.length >= 2) {
+    const pdfStageWrap = document.getElementById('pdfStageWrap');
+
+    pdfStageWrap.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
         cancelStrokeForMultiTouch();
+        pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+        pinchStartScale = stageScale;
+        pinchStartCenter = getTouchCenter(e.touches[0], e.touches[1]);
+        pinchStartPanX = stagePanX;
+        pinchStartPanY = stagePanY;
+      }
+    }, { passive: false });
+
+    pdfStageWrap.addEventListener('touchmove', (e) => {
+      if (isPinchZooming && e.touches.length === 2 && pinchStartCenter) {
+        e.preventDefault();
+        const curDist = getTouchDist(e.touches[0], e.touches[1]);
+        const curCenter = getTouchCenter(e.touches[0], e.touches[1]);
+        const nextScale = Math.min(Math.max(pinchStartScale * (curDist / (pinchStartDist || 1)), 1), 4);
+
+        const rect = pdfStageWrap.getBoundingClientRect();
+        const originX = pinchStartCenter.x - rect.left;
+        const originY = pinchStartCenter.y - rect.top;
+
+        const scaleRatio = nextScale / pinchStartScale;
+        stagePanX = originX - (originX - pinchStartPanX) * scaleRatio + (curCenter.x - pinchStartCenter.x);
+        stagePanY = originY - (originY - pinchStartPanY) * scaleRatio + (curCenter.y - pinchStartCenter.y);
+        stageScale = nextScale;
+
+        if (stageScale <= 1.01) {
+          stageScale = 1;
+          stagePanX = 0;
+          stagePanY = Math.min(Math.max(stagePanY, -pdfStageWrap.clientHeight * 0.5), 0);
+        }
+        applyPdfZoom();
+      }
+    }, { passive: false });
+
+    pdfStageWrap.addEventListener('touchend', (e) => {
+      if (isPinchZooming && e.touches.length < 2) {
+        if (e.touches.length === 0) {
+          isPinchZooming = false;
+        }
       }
     }, { passive: true });
 
-    document.getElementById('pdfStageWrap').addEventListener('touchend', (e) => {
-      if (isPinchZooming && e.touches.length === 0) {
-        isPinchZooming = false;
-        pdfCanvas.style.pointerEvents = '';
-      }
-    }, { passive: true });
-
-    document.getElementById('pdfStageWrap').addEventListener('touchcancel', () => {
-      if (isPinchZooming) {
-        isPinchZooming = false;
-        pdfCanvas.style.pointerEvents = '';
-      }
+    pdfStageWrap.addEventListener('touchcancel', () => {
+      isPinchZooming = false;
     }, { passive: true });
 
     pdfCanvas.addEventListener('pointerdown', (e) => {
