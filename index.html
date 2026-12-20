@@ -1362,8 +1362,12 @@
               <button type="button" class="pen-color-dot" data-color="#9333ea" style="background:#9333ea;" title="보라"></button>
             </div>
             <div class="pen-group">
-              <button type="button" class="mini-btn active" data-size="3" id="btnPenThin">보통</button>
-              <button type="button" class="mini-btn" data-size="8" id="btnPenThick">굵게</button>
+              <label for="penSizeRange" style="font-size:0.78rem; font-weight:700; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                굵기
+                <span id="penSizePreview" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#ef4444;"></span>
+                <input type="range" id="penSizeRange" min="1" max="20" step="1" value="3" style="width:88px; accent-color:var(--primary); cursor:pointer;" />
+                <span id="penSizeLabel" style="min-width:28px; color:var(--text);">3</span>
+              </label>
               <button type="button" class="mini-btn" id="btnPenEraser">지우개</button>
               <button type="button" class="mini-btn" id="btnPenUndo">되돌리기</button>
               <button type="button" class="mini-btn danger" id="btnPenClear">전체 지우기</button>
@@ -2467,6 +2471,18 @@
       btn.textContent = pdfPenActive ? '✏️ 필기 중' : '✏️ 필기';
     };
 
+    function updatePenPreview() {
+      const dot = document.getElementById('penSizePreview');
+      const lbl = document.getElementById('penSizeLabel');
+      if (dot) {
+        const visual = Math.min(Math.max(penSize, 3), 18);
+        dot.style.width = visual + 'px';
+        dot.style.height = visual + 'px';
+        dot.style.background = penErasing ? '#999' : penColor;
+      }
+      if (lbl) lbl.textContent = String(penSize);
+    }
+
     document.querySelectorAll('.pen-color-dot').forEach((dot) => {
       dot.onclick = () => {
         penErasing = false;
@@ -2474,23 +2490,19 @@
         document.querySelectorAll('.pen-color-dot').forEach((d) => d.classList.remove('active'));
         dot.classList.add('active');
         penColor = dot.dataset.color;
+        updatePenPreview();
       };
     });
 
-    [document.getElementById('btnPenThin'), document.getElementById('btnPenThick')].forEach((b) => {
-      b.onclick = () => {
-        penErasing = false;
-        document.getElementById('btnPenEraser').classList.remove('active');
-        document.getElementById('btnPenThin').classList.remove('active');
-        document.getElementById('btnPenThick').classList.remove('active');
-        b.classList.add('active');
-        penSize = Number(b.dataset.size);
-      };
+    document.getElementById('penSizeRange').addEventListener('input', (e) => {
+      penSize = Number(e.target.value);
+      updatePenPreview();
     });
 
     document.getElementById('btnPenEraser').onclick = (e) => {
       penErasing = !penErasing;
       e.target.classList.toggle('active', penErasing);
+      updatePenPreview();
     };
 
     document.getElementById('btnPenUndo').onclick = async () => {
