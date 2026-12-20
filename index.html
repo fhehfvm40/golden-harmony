@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta name="theme-color" content="#d95d39" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="금빛하모니" />
@@ -1348,7 +1348,7 @@
           <div class="pdf-reader-bar">
             <button type="button" class="mini-btn" id="btnBackPdfList">← 목록으로</button>
             <div class="pdf-reader-title" id="inlinePdfTitle">악보</div>
-            <button type="button" class="mini-btn" id="btnTogglePdfPen">✏️ 필기</button>
+            <button type="button" class="mini-btn" id="btnTogglePdfPen">🖊️ 볼펜</button>
             <a id="inlinePdfOpenTab" target="_blank" class="mini-btn primary" style="text-decoration:none;">새 창</a>
           </div>
           <div class="pdf-pen-bar" id="pdfPenBar">
@@ -1365,8 +1365,8 @@
               <label for="penSizeRange" style="font-size:0.78rem; font-weight:700; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
                 굵기
                 <span id="penSizePreview" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#ef4444;"></span>
-                <input type="range" id="penSizeRange" min="1" max="15" step="1" value="2" style="width:88px; accent-color:var(--primary); cursor:pointer;" />
-                <span id="penSizeLabel" style="min-width:28px; color:var(--text);">2</span>
+                <input type="range" id="penSizeRange" min="0.5" max="10" step="0.5" value="1.5" style="width:88px; accent-color:var(--primary); cursor:pointer;" />
+                <span id="penSizeLabel" style="min-width:28px; color:var(--text);">1.5</span>
               </label>
               <button type="button" class="mini-btn" id="btnPenEraser">지우개</button>
               <button type="button" class="mini-btn" id="btnPenUndo">되돌리기</button>
@@ -2331,9 +2331,11 @@
     let selectedPdfId = null;
     let pdfPenActive = false;
     let penColor = '#ef4444';
-    let penSize = 2;
+    let penSize = 1.5;
     let penErasing = false;
     let isDrawingPdf = false;
+    let isPinchZooming = false;
+    let activePointers = new Set();
     let lastPdfPoint = null;
     let pdfDpr = Math.min(window.devicePixelRatio || 1, 2.5);
     let penHistory = [];
@@ -2454,7 +2456,7 @@
       pdfCanvas.classList.remove('drawing-active');
       document.getElementById('pdfPenBar').classList.remove('open');
       document.getElementById('btnTogglePdfPen').classList.remove('active');
-      document.getElementById('btnTogglePdfPen').textContent = '✏️ 필기';
+      document.getElementById('btnTogglePdfPen').textContent = '🖊️ 볼펜';
       document.getElementById('leftPdfFrame').src = 'about:blank';
       document.getElementById('pdfPagesContainer').innerHTML = '';
       document.getElementById('pdfPagesContainer').style.display = 'none';
@@ -2471,7 +2473,7 @@
       document.getElementById('pdfPenBar').classList.toggle('open', pdfPenActive);
       const btn = document.getElementById('btnTogglePdfPen');
       btn.classList.toggle('active', pdfPenActive);
-      btn.textContent = pdfPenActive ? '✏️ 필기 중' : '✏️ 필기';
+      btn.textContent = pdfPenActive ? '🖊️ 볼펜 중' : '🖊️ 볼펜';
     };
 
     function updatePenPreview() {
@@ -2540,8 +2542,51 @@
       };
     }
 
+    function cancelStrokeForMultiTouch() {
+      isPinchZooming = true;
+      if (isDrawingPdf) {
+        isDrawingPdf = false;
+        lastPdfPoint = null;
+        pdfCtx.globalCompositeOperation = 'source-over';
+        const prev = penHistory.pop();
+        if (prev !== undefined) {
+          pdfCtx.clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+          const img = new Image();
+          img.onload = () => pdfCtx.drawImage(img, 0, 0, pdfCanvas.width, pdfCanvas.height);
+          img.src = prev;
+        }
+      }
+      pdfCanvas.style.pointerEvents = 'none';
+    }
+
+    document.getElementById('pdfStageWrap').addEventListener('touchstart', (e) => {
+      if (!pdfPenActive) return;
+      if (e.touches.length >= 2) {
+        cancelStrokeForMultiTouch();
+      }
+    }, { passive: true });
+
+    document.getElementById('pdfStageWrap').addEventListener('touchend', (e) => {
+      if (isPinchZooming && e.touches.length === 0) {
+        isPinchZooming = false;
+        pdfCanvas.style.pointerEvents = '';
+      }
+    }, { passive: true });
+
+    document.getElementById('pdfStageWrap').addEventListener('touchcancel', () => {
+      if (isPinchZooming) {
+        isPinchZooming = false;
+        pdfCanvas.style.pointerEvents = '';
+      }
+    }, { passive: true });
+
     pdfCanvas.addEventListener('pointerdown', (e) => {
       if (!pdfPenActive) return;
+      activePointers.add(e.pointerId);
+      if (activePointers.size >= 2 || isPinchZooming) {
+        cancelStrokeForMultiTouch();
+        return;
+      }
       e.preventDefault();
       pdfCanvas.setPointerCapture(e.pointerId);
       penHistory.push(pdfCanvas.toDataURL());
@@ -2552,7 +2597,7 @@
 
       pdfCtx.lineCap = 'round';
       pdfCtx.lineJoin = 'round';
-      pdfCtx.lineWidth = (penErasing ? Math.max(penSize * 3.5, 14) : penSize) * pdfDpr;
+      pdfCtx.lineWidth = (penErasing ? Math.max(penSize * 4, 14) : penSize) * pdfDpr;
       if (penErasing) {
         pdfCtx.globalCompositeOperation = 'destination-out';
         pdfCtx.strokeStyle = 'rgba(0,0,0,1)';
@@ -2567,7 +2612,7 @@
     });
 
     pdfCanvas.addEventListener('pointermove', (e) => {
-      if (!isDrawingPdf || !pdfPenActive || !lastPdfPoint) return;
+      if (!isDrawingPdf || !pdfPenActive || !lastPdfPoint || isPinchZooming || activePointers.size >= 2) return;
       const pt = getCanvasPoint(e);
       pdfCtx.beginPath();
       pdfCtx.moveTo(lastPdfPoint.x, lastPdfPoint.y);
@@ -2576,7 +2621,10 @@
       lastPdfPoint = pt;
     });
 
-    async function endPdfStroke() {
+    async function endPdfStroke(e) {
+      if (e && e.pointerId !== undefined) {
+        activePointers.delete(e.pointerId);
+      }
       if (!isDrawingPdf) return;
       isDrawingPdf = false;
       lastPdfPoint = null;
