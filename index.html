@@ -2748,9 +2748,9 @@
         const isScrollable = pdfStageWrap.scrollHeight > pdfStageWrap.clientHeight;
 
         if (!pinchGestureType) {
-          if (isScrollable && pinchStartScale <= 1.02 && distDiff < 18 && Math.abs(deltaY) > 6) {
+          if (isScrollable && pinchStartScale <= 1.02 && distDiff < 16 && Math.abs(deltaY) > 10) {
             pinchGestureType = 'scroll';
-          } else if (distDiff >= 10 || Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
+          } else if (distDiff >= 6 || Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
             pinchGestureType = 'zoom';
           }
         }
@@ -2762,8 +2762,8 @@
 
         const nextScale = Math.min(Math.max(pinchStartScale * (curDist / (pinchStartDist || 1)), 0.8), 4);
         const rect = pdfStageWrap.getBoundingClientRect();
-        const originX = pinchStartCenter.x - rect.left;
-        const originY = pinchStartCenter.y - rect.top;
+        const originX = (pinchStartCenter.x - rect.left) + pdfStageWrap.scrollLeft;
+        const originY = (pinchStartCenter.y - rect.top) + pdfStageWrap.scrollTop;
         const scaleRatio = nextScale / pinchStartScale;
 
         stagePanX = originX - (originX - pinchStartPanX) * scaleRatio + deltaX;
