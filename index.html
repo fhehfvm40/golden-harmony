@@ -2441,10 +2441,11 @@
       }
     }
 
-    async function openInlinePdf(item, url) {
+    async function openInlinePdf(item) {
       selectedPdfId = item.id;
       activeScoreId = item.id;
-      renderQuickBoard();
+      const url = URL.createObjectURL(item.blob);
+      quickObjectUrls.push(url);
       renderMemoList();
       document.body.style.overflow = 'hidden';
       document.getElementById('pdfReaderView').classList.add('active');
@@ -2888,20 +2889,13 @@
       }
 
       pdfs.forEach((item) => {
-        const url = URL.createObjectURL(item.blob);
-        quickObjectUrls.push(url);
-
-        if (selectedPdfId === item.id) {
-          openInlinePdf(item, url);
-        }
-
         const row = document.createElement('div');
         row.className = 'split-file-item clickable';
         if (activeScoreId === item.id) {
           row.style.borderColor = 'var(--primary)';
           row.style.background = 'var(--primary-light)';
         }
-        row.onclick = () => openInlinePdf(item, url);
+        row.onclick = () => openInlinePdf(item);
 
         const top = document.createElement('div');
         top.className = 'split-file-top';
