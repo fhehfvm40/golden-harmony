@@ -1436,27 +1436,24 @@
                 <p id="memoLinkedDesc">왼쪽에서 악보를 선택하면 해당 곡에 연동됩니다</p>
               </div>
             </div>
-            <span class="split-count" id="memoCountBadge">0개</span>
+            <span class="split-count" id="memoCountBadge">비어 있음</span>
           </div>
-          <input
-            type="text"
-            id="quickMemoTitle"
-            class="quick-memo-title-input"
-            placeholder="메모 제목 (예: 진또배기 연습 내용)"
-          />
           <textarea
             id="quickMemoInput"
             class="quick-memo-textarea"
-            placeholder="가사, 호흡, 박자, 선생님 강조 내용 등 연습 내용을 자유롭게 적어주세요."
+            style="flex:1; min-height:170px;"
+            placeholder="이 곡의 연습 내용을 한곳에 계속 이어 적어두고 한눈에 보세요."
           ></textarea>
-          <div class="memo-actions-bar">
-            <button type="button" class="btn-soft" id="btnOpenMemoPad" style="padding:8px 12px; font-size:0.86rem;">🔍 크게 쓰기</button>
+          <div class="memo-actions-bar" style="flex-wrap:wrap;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-soft" id="btnAppendDateLine" style="padding:8px 10px; font-size:0.84rem;">＋ 날짜 줄 추가</button>
+              <button type="button" class="btn-soft" id="btnOpenMemoPad" style="padding:8px 10px; font-size:0.84rem;">🔍 크게 쓰기</button>
+            </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-soft" id="btnCancelMemoEdit" style="display:none; padding:8px 14px;">취소</button>
+              <button type="button" class="btn-danger" id="btnClearScoreMemo" style="padding:8px 12px; font-size:0.86rem;">지우기</button>
               <button type="button" class="btn-primary" id="btnSaveMemo" style="padding:9px 18px; font-size:0.9rem;">저장</button>
             </div>
           </div>
-          <div class="split-file-list" id="quickMemoList"></div>
         </div>
       </div>
     </section>
@@ -1597,16 +1594,10 @@
         <button class="close-btn" id="btnCloseMemoPad" aria-label="닫기">✕</button>
       </div>
       <div class="modal-body" style="flex:1; display:flex; flex-direction:column; gap:12px;">
-        <input
-          type="text"
-          id="modalMemoTitle"
-          class="quick-memo-title-input"
-          placeholder="메모 제목 (예: 진또배기 연습 내용)"
-        />
         <textarea
           id="modalMemoInput"
           class="quick-memo-textarea"
-          style="flex:1; min-height:260px; font-size:1.05rem; line-height:1.75;"
+          style="flex:1; min-height:280px; font-size:1.05rem; line-height:1.75;"
           placeholder="연습 내용을 넓게 자유롭게 적어주세요."
         ></textarea>
       </div>
@@ -2546,26 +2537,22 @@
         });
       }
 
-      const linkedMemos = allQuickMedia
-        .filter((m) => m.kind === 'memo_item' && m.scoreId === activeScoreId)
-        .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+      const combinedMemoText = getUnifiedMemoText(activeScoreId);
       memoBox.innerHTML = '';
-      if (linkedMemos.length === 0) {
+      if (!combinedMemoText) {
         memoBox.innerHTML = '<div style="font-size:0.84rem; color:var(--text-muted);">연결된 연습 메모가 없습니다.</div>';
       } else {
-        linkedMemos.forEach((mm) => {
-          const card = document.createElement('div');
-          card.className = 'split-file-item';
-          const t = document.createElement('div');
-          t.className = 'memo-item-title';
-          t.textContent = `📝 ${mm.title || '연습 메모'}`;
-          const body = document.createElement('div');
-          body.className = 'memo-item-text';
-          body.textContent = mm.text || '';
-          card.appendChild(t);
-          card.appendChild(body);
-          memoBox.appendChild(card);
-        });
+        const card = document.createElement('div');
+        card.className = 'split-file-item';
+        const t = document.createElement('div');
+        t.className = 'memo-item-title';
+        t.textContent = '📝 연습 메모';
+        const body = document.createElement('div');
+        body.className = 'memo-item-text';
+        body.textContent = combinedMemoText;
+        card.appendChild(t);
+        card.appendChild(body);
+        memoBox.appendChild(card);
       }
     }
 
@@ -3127,133 +3114,83 @@
     setupDropzone('pdfDropzone', 'quickPdfInput', 'pdf');
     setupDropzone('audioDropzone', 'quickAudioInput', 'media');
 
-    let editingMemoId = null;
+    function getScoreMemoKey(scoreId) {
+      return scoreId ? `score_memo_${scoreId}` : 'score_memo_global';
+    }
+
+    function getUnifiedMemoText(scoreId) {
+      const key = getScoreMemoKey(scoreId);
+      const unified = allQuickMedia.find((m) => m.id === key && m.kind === 'score_memo');
+      if (unified) return unified.text || '';
+
+      // 기존에 여러 개로 저장된 메모가 있으면 날짜순으로 합쳐서 보여줌
+      const legacy = allQuickMedia
+        .filter((m) => m.kind === 'memo_item' && (scoreId ? m.scoreId === scoreId : !m.scoreId))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (legacy.length === 0) return '';
+      return legacy.map((m) => (m.title && m.title !== '연습 메모' ? `[${m.title}]\n${m.text}` : m.text)).join('\n\n');
+    }
 
     function renderMemoList() {
-      const memos = allQuickMedia
-        .filter((m) => {
-          if (m.kind !== 'memo_item') return false;
-          return activeScoreId ? m.scoreId === activeScoreId : !m.scoreId;
-        })
-        .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
-
-      document.getElementById('memoCountBadge').textContent = `${memos.length}개`;
-      const listEl = document.getElementById('quickMemoList');
-      listEl.innerHTML = '';
-
-      memos.forEach((item) => {
-        const row = document.createElement('div');
-        row.className = 'split-file-item';
-
-        const top = document.createElement('div');
-        top.className = 'split-file-top';
-
-        const titleEl = document.createElement('div');
-        titleEl.className = 'memo-item-title';
-        titleEl.textContent = item.title || '연습 메모';
-
-        const dateEl = document.createElement('span');
-        dateEl.className = 'memo-item-date';
-        const d = new Date(item.updatedAt || item.createdAt || Date.now());
-        dateEl.textContent = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-
-        const metaLeft = document.createElement('div');
-        metaLeft.style.display = 'flex';
-        metaLeft.style.alignItems = 'center';
-        metaLeft.style.gap = '8px';
-        metaLeft.style.minWidth = '0';
-        metaLeft.appendChild(titleEl);
-        metaLeft.appendChild(dateEl);
-
-        const actions = document.createElement('div');
-        actions.className = 'split-file-actions';
-
-        const btnEdit = document.createElement('button');
-        btnEdit.type = 'button';
-        btnEdit.className = 'mini-btn';
-        btnEdit.textContent = '수정';
-        btnEdit.onclick = () => {
-          editingMemoId = item.id;
-          document.getElementById('quickMemoTitle').value = item.title || '';
-          const inp = document.getElementById('quickMemoInput');
-          inp.value = item.text || '';
-          inp.focus();
-          document.getElementById('btnSaveMemo').textContent = '수정 완료';
-          document.getElementById('btnCancelMemoEdit').style.display = 'inline-flex';
-        };
-
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button';
-        btnDel.className = 'mini-btn danger';
-        btnDel.textContent = '삭제';
-        btnDel.onclick = async () => {
-          if (!confirm('이 메모를 삭제할까요?')) return;
-          if (editingMemoId === item.id) resetMemoForm();
-          await dbDeleteQuick(item.id);
-          allQuickMedia = await dbGetAllQuick();
-          renderMemoList();
-          showToast('메모를 삭제했어요.');
-        };
-
-        actions.appendChild(btnEdit);
-        actions.appendChild(btnDel);
-        top.appendChild(metaLeft);
-        top.appendChild(actions);
-
-        const textEl = document.createElement('div');
-        textEl.className = 'memo-item-text';
-        textEl.textContent = item.text || '';
-
-        row.appendChild(top);
-        row.appendChild(textEl);
-        listEl.appendChild(row);
-      });
+      const text = getUnifiedMemoText(activeScoreId);
+      const inp = document.getElementById('quickMemoInput');
+      if (inp) inp.value = text;
+      const badge = document.getElementById('memoCountBadge');
+      if (badge) {
+        badge.textContent = text ? '저장됨' : '비어 있음';
+      }
     }
 
     function resetMemoForm() {
-      editingMemoId = null;
-      document.getElementById('quickMemoTitle').value = '';
-      document.getElementById('quickMemoInput').value = '';
-      document.getElementById('btnSaveMemo').textContent = '저장';
-      document.getElementById('btnCancelMemoEdit').style.display = 'none';
+      renderMemoList();
     }
 
-    async function saveMemoEntry(titleVal, textVal) {
+    async function saveMemoEntry(textVal) {
       const text = textVal.trim();
-      const title = titleVal.trim();
+      const key = getScoreMemoKey(activeScoreId);
       if (!text) {
-        showToast('연습 내용을 입력해 주세요.');
-        return false;
+        await dbDeleteQuick(key);
+        allQuickMedia = await dbGetAllQuick();
+        renderMemoList();
+        showToast('메모를 비웠어요.');
+        return true;
       }
-      const now = Date.now();
-      const existing = editingMemoId ? allQuickMedia.find((m) => m.id === editingMemoId) : null;
       await dbPutQuick({
-        id: existing ? existing.id : (crypto.randomUUID ? crypto.randomUUID() : String(now)),
-        kind: 'memo_item',
-        scoreId: existing ? (existing.scoreId || null) : (activeScoreId || null),
-        title: title || '연습 메모',
+        id: key,
+        kind: 'score_memo',
+        scoreId: activeScoreId || null,
         text,
-        createdAt: existing ? existing.createdAt : now,
-        updatedAt: now
+        updatedAt: Date.now()
       });
       allQuickMedia = await dbGetAllQuick();
-      resetMemoForm();
       renderMemoList();
-      showToast(existing ? '메모를 수정했어요!' : '메모를 저장했어요!');
+      showToast('연습 메모를 저장했어요!');
       return true;
     }
 
-    document.getElementById('btnCancelMemoEdit').onclick = resetMemoForm;
+    document.getElementById('btnAppendDateLine').onclick = () => {
+      const inp = document.getElementById('quickMemoInput');
+      const now = new Date();
+      const tag = `[${now.getMonth() + 1}/${now.getDate()}] `;
+      const cur = inp.value;
+      inp.value = cur ? `${cur.replace(/\s+$/, '')}\n\n${tag}` : tag;
+      inp.focus();
+      inp.scrollTop = inp.scrollHeight;
+    };
+
+    document.getElementById('btnClearScoreMemo').onclick = async () => {
+      const inp = document.getElementById('quickMemoInput');
+      if (!inp.value.trim()) return;
+      if (!confirm('이 곡의 연습 메모를 모두 지울까요?')) return;
+      inp.value = '';
+      await saveMemoEntry('');
+    };
 
     document.getElementById('btnSaveMemo').onclick = async () => {
-      await saveMemoEntry(
-        document.getElementById('quickMemoTitle').value,
-        document.getElementById('quickMemoInput').value
-      );
+      await saveMemoEntry(document.getElementById('quickMemoInput').value);
     };
 
     document.getElementById('btnOpenMemoPad').onclick = () => {
-      document.getElementById('modalMemoTitle').value = document.getElementById('quickMemoTitle').value;
       document.getElementById('modalMemoInput').value = document.getElementById('quickMemoInput').value;
       document.getElementById('memoPadModal').classList.add('open');
       document.getElementById('modalMemoInput').focus();
@@ -3262,10 +3199,7 @@
     document.getElementById('btnCloseMemoPad').onclick = () => document.getElementById('memoPadModal').classList.remove('open');
     document.getElementById('btnCancelModalMemo').onclick = () => document.getElementById('memoPadModal').classList.remove('open');
     document.getElementById('btnSaveModalMemo').onclick = async () => {
-      const ok = await saveMemoEntry(
-        document.getElementById('modalMemoTitle').value,
-        document.getElementById('modalMemoInput').value
-      );
+      const ok = await saveMemoEntry(document.getElementById('modalMemoInput').value);
       if (ok) document.getElementById('memoPadModal').classList.remove('open');
     };
 
